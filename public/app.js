@@ -25,16 +25,16 @@ const ico=(n,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="n
 
 /* nav */
 const TABS=[['bosh','Bosh','home'],['umra','Amallar','book'],['ai','Ziyorat AI','ai'],['guruh','Guruhim','users'],['yana','Yana','grid']];
-const PARENT={bosh:'bosh',umra:'umra',hisob:'umra',duolar:'umra',ai:'ai',guruh:'guruh',yana:'yana',xarita:'yana',yordam:'yana',oqish:'yana',oila:'yana',sozlama:'yana',profil:'yana'};
+const PARENT={bosh:'bosh',umra:'umra',hisob:'umra',duolar:'umra',ai:'ai',guruh:'guruh',yana:'yana',xarita:'yana',yordam:'yana',oqish:'yana',oila:'yana',sozlama:'yana',profil:'yana',qibla:'umra'};
 const DNAV=[['bosh','Bosh sahifa'],['umra','Amallar'],['ai','Ziyorat AI'],['guruh','Guruhlarim'],['xarita','Joylar'],['oqish',"O'qish"],['oila','Oila'],['yordam','Iboralar'],['yana','Barchasi']];
 $('#dnav').innerHTML=DNAV.map(([id,t])=>`<a href="#${id}" data-n="${id}">${t}</a>`).join('');
 $('#nav').innerHTML=TABS.map(([id,t,i])=>`<a href="#${id}" data-n="${id}">${ico(i)}<span>${t}</span></a>`).join('');
-const SUB={amal:[['umra',"Yo'riqnoma"],['hisob','GPS hisoblagich'],['duolar','Duolar']]};
+const SUB={amal:[['umra',"Yo'riqnoma"],['hisob','Hisoblagich'],['duolar','Duolar'],['qibla','Qibla']]};
 $$('nav.sub').forEach(n=>n.innerHTML=SUB[n.dataset.sub].map(([id,t])=>`<a href="#${id}" data-s="${id}">${t}</a>`).join(''));
 I.cam='<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>';
-const TILES=[['hisob','GPS tavof','count'],['guruh','Guruh xaritasi','map'],['ai',"AI so'rash",'ai'],['@cam','Kamera tarjima','cam'],['duolar','Duolar','hand'],['xarita','Yaqin joylar','pin'],['yordam','Iboralar','lang']];
+const TILES=[['hisob','GPS tavof','count'],['guruh','Guruh xaritasi','map'],['ai',"AI so'rash",'ai'],['qibla','Qibla','compass'],['duolar','Duolar','hand'],['xarita','Yaqin joylar','pin'],['yordam','Iboralar','lang']];
 $('#tiles').innerHTML=TILES.map(([id,t,i])=>`<div class="tile" role="${id[0]==='@'?'button':'link'}" tabindex="0" ${id[0]==='@'?`data-act="${id.slice(1)}"`:`data-go="${id}"`}><i>${ico(i)}</i>${t}</div>`).join('')+`<div class="tile sos" role="button" tabindex="0" data-act="sos"><i>${ico('sos')}</i>SOS</div>`;
-const MENU=[['Ibodat',[['umra','book','Umra va Haj yo\'riqnomasi','Bosqichma-bosqich, progress bilan'],['hisob','count','GPS hisoblagich','Tavof va sa\'yni avtomatik sanash'],['duolar','hand','Duolar','Arabcha matn, o\'qilishi va ma\'nosi']]],
+const MENU=[['Ibodat',[['umra','book','Umra va Haj yo\'riqnomasi','Bosqichma-bosqich, progress bilan'],['qibla','compass','Qibla','Ka\'ba tomonini kompas bilan topish'],['hisob','count','GPS hisoblagich','Tavof va sa\'yni avtomatik sanash'],['duolar','hand','Duolar','Arabcha matn, o\'qilishi va ma\'nosi']]],
 ['Safarda',[['guruh','users','Guruhlarim','A\'zolar xaritada, xabarlar, SOS'],['ai','ai','Ziyorat AI yordamchi','Savollarga manbali javob'],['xarita','map','Joylar va yo\'l','Ilova ichidagi xarita: mehmonxona, bozor, masjid, taksi kartasi'],['yordam','lang','Iboralar va tezkor yordam','Ovozli arabcha iboralar, valyuta, favqulodda raqamlar']]],
 ['Tayyorgarlik va oila',[['oqish','cap','O\'qish markazi','Darslar va test'],['oila','heart','Oila va mahalla','Kuzatuv, duo omonati, turfirmani tekshirish']]],
 ['Ilova',[['profil','users','Profilim','Telegram orqali kirish, oila a\'zolari, safar bosqichlari'],['sozlama','grid','Sozlamalar','Kirill yozuvi, katta shrift, o\'rnatish']]]];
@@ -50,7 +50,7 @@ $$('section.v').forEach(s=>s.classList.toggle('on',s.id==='v-'+h));
 const par=PARENT[h];$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.n===par));
 $$('#dnav a').forEach(a=>a.classList.toggle('on',a.dataset.n===h||(a.dataset.n===par&&!DNAV.some(d=>d[0]===h))));
 $$('nav.sub a').forEach(a=>a.classList.toggle('on',a.dataset.s===h));
-const isRoot=TABS.some(t=>t[0]===h)||h==='hisob'||h==='duolar';$('#back').hidden=isRoot;
+const isRoot=TABS.some(t=>t[0]===h)||h==='hisob'||h==='duolar'||h==='qibla';$('#back').hidden=isRoot;
 window.scrollTo(0,0);if(hooks[h]&&hooks[h].enter)hooks[h].enter();if(cyrOn)applyCyr()}
 addEventListener('hashchange',route);
 $('#back').onclick=()=>{location.hash=prev&&prev!==cur?prev:PARENT[cur]};
@@ -133,10 +133,30 @@ function startDemo(){stopGPS();resetTrack();if(mode==='tasbeh')return;cnt[mode]=
   k++;const n=()=>(Math.random()-.5)*4;
   if(st==='tavof'){const a=a0+k*(2*Math.PI/28),r=26+Math.sin(k/5)*4;const p=ll(Math.cos(a)*r+n(),Math.sin(a)*r+n(),KAABA);onPos(p[0],p[1],6+Math.random()*6)}
   else{const ph=(k*0.045)%2,t=ph<1?ph:2-ph,[mx,my]=xy(MARWA[0],MARWA[1],SAFA),p=ll(mx*t+n(),my*t+n(),SAFA);onPos(p[0],p[1],5+Math.random()*5)}},140)}
-function drawR(){const r=$('#radar');if(mode==='tasbeh'){r.style.display='none';return}r.style.display='';
- if(mode==='tavof'){const s=100/60,tr=G.trail.map(([x,y])=>`${(x*s).toFixed(1)},${(-y*s).toFixed(1)}`).join(' '),last=G.trail[G.trail.length-1];
-  r.innerHTML=`<circle r="${25*s}" fill="none" stroke="var(--line)" stroke-dasharray="3 3"/><circle r="${50*s}" fill="none" stroke="var(--line)" stroke-dasharray="3 3"/><text x="0" y="${-50*s-4}" text-anchor="middle" font-size="8" fill="var(--mut)">50 m</text>${G.start!=null?`<line x1="0" y1="0" x2="${Math.cos(G.start)*95}" y2="${-Math.sin(G.start)*95}" stroke="var(--au)" stroke-width="1.5" stroke-dasharray="4 3"/>`:''}<rect x="-9" y="-9" width="18" height="18" fill="#141414"/><rect x="-9" y="-4" width="18" height="3" fill="#E3B341"/>${tr?`<polyline points="${tr}" fill="none" stroke="var(--em)" stroke-width="2" stroke-linejoin="round" opacity=".7"/>`:''}${last?`<circle cx="${last[0]*s}" cy="${-last[1]*s}" r="6" fill="var(--au)" stroke="#fff" stroke-width="2"/>`:''}<text x="0" y="92" text-anchor="middle" font-size="9" fill="var(--mut)">Ka'ba atrofidagi harakat</text>`}
- else{const y=t=>70-t*140,t=G.t;r.innerHTML=`<line x1="0" y1="70" x2="0" y2="-70" stroke="var(--line)" stroke-width="10" stroke-linecap="round"/><circle cx="0" cy="70" r="12" fill="var(--em)"/><text x="18" y="74" font-size="11" fill="currentColor">Safo</text><circle cx="0" cy="-70" r="12" fill="var(--em)"/><text x="18" y="-66" font-size="11" fill="currentColor">Marva</text>${G.trail.length?`<circle cx="0" cy="${y(t)}" r="8" fill="var(--au)" stroke="#fff" stroke-width="2"/>`:''}<text x="-92" y="0" font-size="9" fill="var(--mut)">${cnt.say} / 7</text>`}}
+/* Yurayotgan odam (yon tomondan): face=1 o'ngga, -1 chapga; mv — oyoq-qo'llar harakatlanadi */
+const walker=(x,y,face,mv,s=1)=>`<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${face*s},${s})" class="walker${mv?' mv':''}"><circle cy="-6" r="13" fill="#FBF7EC" stroke="var(--au)" stroke-width="2"/><g stroke="#1E2A26" stroke-linecap="round" fill="none"><path class="a2" d="M-.5 -11L-3.5 -4.5" stroke-width="2.8"/><path class="l2" d="M-1 -3L-3.5 6" stroke-width="3.4"/><path class="l1" d="M1 -3L3.5 6" stroke-width="3.4"/><path d="M-3.6 -12.5Q0 -14.5 3.6 -12.5L4 -2.5Q0 -1.5 -4 -2.5Z" fill="#fff" stroke-width="1.6" stroke-linejoin="round"/><path class="a1" d="M.5 -11L3.8 -5" stroke-width="2.8"/><circle cx="1" cy="-17.3" r="3.7" fill="#8D5524" stroke-width="1.4"/></g></g>`;
+function drawR(){const r=$('#radar');if(mode==='tasbeh'){r.style.display='none';return}r.style.display='';const mv=G.on||G.demo;
+ if(mode==='tavof'){r.setAttribute('viewBox','-100 -100 200 200');r.style.aspectRatio='1';
+  const R=64,st=G.start!=null?G.start:-Math.PI/4,a=G.last!=null?G.last:st,P=t=>[Math.cos(t)*R,-Math.sin(t)*R],[px,py]=P(a),face=-Math.sin(a)<0?-1:1;
+  const f=Math.min(.999,G.frac),[sx,sy]=P(st),[ex,ey]=P(st+f*2*Math.PI);
+  const chev=[0,1,2,3].map(i=>{const t=i*Math.PI/2+Math.PI/4+.35,[cx,cy]=P(t),deg=Math.atan2(-Math.cos(t),-Math.sin(t))*180/Math.PI;return`<path d="M-3 -4L2 0L-3 4" transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) rotate(${deg.toFixed(0)})" fill="none" stroke="var(--ink)" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round"/>`}).join('');
+  r.innerHTML=`<circle r="90" fill="color-mix(in srgb,var(--au) 9%,transparent)"/><circle r="${R}" fill="none" stroke="var(--line)" stroke-width="18"/>${chev}
+  ${mv&&f>.003?`<path d="M${sx.toFixed(1)} ${sy.toFixed(1)}A${R} ${R} 0 ${f>.5?1:0} 0 ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="var(--au)" stroke-width="7" stroke-linecap="round"/>`:''}
+  <line x1="${(Math.cos(st)*18).toFixed(1)}" y1="${(-Math.sin(st)*18).toFixed(1)}" x2="${(Math.cos(st)*90).toFixed(1)}" y2="${(-Math.sin(st)*90).toFixed(1)}" stroke="var(--em)" stroke-width="2.5" stroke-dasharray="5 3"/>
+  <text x="${Math.max(-78,Math.min(78,Math.cos(st)*90)).toFixed(1)}" y="${Math.max(-84,Math.min(84,-Math.sin(st)*90+11)).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="700" style="fill:light-dark(var(--em),var(--au2))">Boshlash</text>
+  <rect x="-14" y="-14" width="28" height="28" rx="2" fill="#141414"/><rect x="-14" y="-8" width="28" height="4" fill="#E3B341"/><circle cx="${(Math.cos(st)*14).toFixed(1)}" cy="${(-Math.sin(st)*14).toFixed(1)}" r="3" fill="#C9A227" stroke="#fff"/>
+  ${walker(px,py+8,face,mv,1.55)}
+  <text y="97" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--mut)">${cnt.tavof>=7?'Tavof tugadi':`${Math.min(7,cnt.tavof+1)}-aylana · Ka'ba chap tomoningizda`}</text>`;return}
+ r.setAttribute('viewBox','-110 -62 220 124');r.style.aspectRatio='220/124';
+ const X=t=>-80+t*160,toM=G.target!=='S',done=cnt.say>=7;
+ r.innerHTML=`<text x="0" y="-40" text-anchor="middle" font-size="11" font-weight="800" style="fill:light-dark(var(--em),var(--au2))">${done?'Sa\'y tugadi':toM?'Marva tomon  →':'←  Safo tomon'}</text>
+ <rect x="-96" y="-14" width="192" height="28" rx="14" fill="var(--line)"/>
+ <rect x="-20" y="-14" width="40" height="28" fill="color-mix(in srgb,#2ECC71 35%,var(--line))"/><text x="0" y="-19" text-anchor="middle" font-size="7" fill="var(--mut)">Yashil chiroqlar</text>
+ <path d="M-110 14Q-97 -30 -76 14Z" fill="var(--au)"/><text x="-93" y="28" text-anchor="middle" font-size="10" font-weight="800" fill="currentColor">Safo</text>
+ <path d="M110 14Q97 -30 76 14Z" fill="var(--au)"/><text x="93" y="28" text-anchor="middle" font-size="10" font-weight="800" fill="currentColor">Marva</text>
+ ${walker(X(G.t),4,toM?1:-1,mv,1.25)}
+ ${Array.from({length:7},(_,i)=>`<circle cx="${-60+i*20}" cy="48" r="7.5" fill="${i<cnt.say?'var(--em)':'none'}" stroke="${i<cnt.say?'var(--em)':'var(--line)'}" stroke-width="2"/><text x="${-60+i*20}" y="51" text-anchor="middle" font-size="8" font-weight="700" fill="${i<cnt.say?'#fff':'var(--mut)'}">${i+1}</text>`).join('')}`}
+
 function drawC(){const m=MODES[mode],c=cnt[mode];$('#cNum').textContent=c;$('#cLbl').textContent=m.l;$('#cHint').textContent=c>=m.max?'Tugallandi! Alloh qabul qilsin.':m.h;
  $('#dots').innerHTML=mode==='tasbeh'?'':Array.from({length:7},(_,i)=>`<i class="${i<c?'f':''}"></i>`).join('');
  $$('#cSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));$('#gpsCard').style.display=mode==='tasbeh'?'none':'';
@@ -156,7 +176,7 @@ const DUAS=[
 {t:'Talbiya',k:'talbiya ehrom miqot',ar:'لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ',tr:"Labbayka Allohumma labbayk, labbayka laa shariyka laka labbayk, innal hamda van-ni'mata laka val mulk, laa shariyka lak.",m:"Labbay, Allohim, labbay! Labbay, Sening sheriging yo'q, labbay! Albatta, hamd ham, ne'mat ham, mulk ham Senikidir. Sening sheriging yo'q."},
 {t:'Rukni Yamoniy va Hajarul asvad orasida',k:'tavof rabbana',ar:'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',tr:"Robbanaa aatinaa fid-dunyaa hasanatan va fil-aaxiroti hasanatan va qinaa 'azaaban-naar.",m:"Robbimiz, bizga bu dunyoda ham yaxshilik, oxiratda ham yaxshilik ato et va bizni do'zax azobidan saqla. (Baqara, 201)"},
 {t:"Safo tepaligida (sa'y boshida)",k:"sa'y safo marva say",ar:'إِنَّ الصَّفَا وَالْمَرْوَةَ مِنْ شَعَائِرِ اللَّهِ',tr:"Innas-sofaa val-marvata min sha'aa'irillaah.",m:"Albatta, Safo va Marva Allohning nishonalaridandir. (Baqara, 158)"}];
-function drawD(){const q=($('#duaQ').value||'').toLowerCase();$('#duaList').innerHTML=DUAS.filter(d=>(d.t+d.k).toLowerCase().includes(q)).map(d=>`<div class="card dua"><b>${d.t}</b><div class="ar" lang="ar">${d.ar}</div><div class="tr">${d.tr}</div><div>${d.m}</div><div class="row" style="margin-top:10px"><button class="btn gh" data-copy="${esc(d.ar+'\n'+d.tr+'\n'+d.m)}">Nusxa olish</button><span class="tag">Audio — tez orada</span></div></div>`).join('')||'<p class="mut">Topilmadi</p>';if(cyrOn)applyCyr()}
+function drawD(){const q=($('#duaQ').value||'').toLowerCase();$('#duaList').innerHTML=DUAS.filter(d=>(d.t+d.k).toLowerCase().includes(q)).map(d=>`<div class="card dua"><b>${d.t}</b><div class="ar" lang="ar">${d.ar}</div><div class="tr">${d.tr}</div><div>${d.m}</div><div class="row" style="margin-top:10px"><button class="btn gh" data-copy="${esc(d.ar+'\n'+d.tr+'\n'+d.m)}">Nusxa olish</button><button type="button" class="play" data-audio aria-label="Audioni tinglash">▶</button><span class="mut" data-audio-msg>Tinglash</span></div></div>`).join('')||'<p class="mut">Topilmadi</p>';if(cyrOn)applyCyr()}
 $('#duaQ').addEventListener('input',drawD);
 document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(c){navigator.clipboard?.writeText(c.dataset.copy).then(()=>toast('Nusxa olindi'),()=>toast('Nusxa olib bo\'lmadi'))}});
 
@@ -614,5 +634,30 @@ hooks.oila={enter(){if(!ZA.token())return;ZA.me().then(m=>{if(!m||!m.user||m.use
  $('#tl').innerHTML=m.stages.map(([k,t])=>`<li class="${m.done.includes(k)?'d':''}"><b>${t}</b><div class="mut">${m.done.includes(k)?'Belgilangan':'Kutilmoqda'}</div></li>`).join('');
  $('#tlNote').innerHTML=`${m.family.length} ta oila a'zosi kuzatmoqda. Bosqichlarni <a href="#profil">Profilim</a> da belgilang.`;if(cyrOn)applyCyr()})}};
 
+/* Qibla kompasi: GPS (yoki mehmonxona) dan Ka'baga yo'nalish, telefon kompasi bilan */
+I.compass='<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>';
+const rad=d=>d*Math.PI/180,deg=r=>r*180/Math.PI;
+function qBearing(p){const f1=rad(p[0]),f2=rad(KAABA[0]),dl=rad(KAABA[1]-p[1]);return(deg(Math.atan2(Math.sin(dl)*Math.cos(f2),Math.cos(f1)*Math.sin(f2)-Math.sin(f1)*Math.cos(f2)*Math.cos(dl)))+360)%360}
+function qKm(p){const f1=rad(p[0]),f2=rad(KAABA[0]),df=f2-f1,dl=rad(KAABA[1]-p[1]),h=Math.sin(df/2)**2+Math.cos(f1)*Math.cos(f2)*Math.sin(dl/2)**2;return 12742*Math.asin(Math.sqrt(h))}
+let qPos=null,qHead=null,qOk=false,qListen=null;
+$('#qDial').innerHTML=`<svg viewBox="-100 -100 200 200" aria-hidden="true"><circle r="96" fill="var(--card)" stroke="var(--au)" stroke-width="4"/>${Array.from({length:36},(_,i)=>`<line y1="-92" y2="${i%9?-86:-80}" stroke="${i%9?'var(--line)':'var(--mut)'}" stroke-width="${i%9?2:3}" transform="rotate(${i*10})"/>`).join('')}
+<text y="-66" text-anchor="middle" font-size="13" font-weight="800" fill="#C0392B">Shimol</text><g id="qK"><line y1="-8" y2="-34" stroke="var(--au)" stroke-width="5" stroke-linecap="round"/><g transform="translate(0,-46)"><rect x="-12" y="-12" width="24" height="24" rx="2" fill="#141414" stroke="#fff" stroke-width="1.5"/><rect x="-12" y="-7" width="24" height="4" fill="#E3B341"/></g></g><circle r="8" fill="var(--em)" stroke="#fff" stroke-width="2"/></svg>`;
+function drawQb(){const p=qPos||[hotel.lat,hotel.lon],b=qBearing(p),km=qKm(p),h=qHead;
+ $('#qDial').style.transform=`rotate(${h==null?0:-h}deg)`;$('#qK').setAttribute('transform',`rotate(${b.toFixed(1)})`);
+ const rel=h==null?null:((b-h+540)%360)-180,ok=rel!=null&&Math.abs(rel)<6;
+ if(ok&&!qOk){try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}qOk=ok;$('#qWrap').classList.toggle('ok',ok);
+ $('#qStat').innerHTML=km<0.15?'<b>Siz Ka\'ba yonidasiz</b>':ok?'<b>✓ Qibla shu tomonda</b>':rel==null?`<b>Shimoldan ${Math.round(b)}°</b><span>soat mili yo'nalishida</span>`:`<b>${rel>0?'O\'ngga':'Chapga'} buriling</b><span>yana ${Math.round(Math.abs(rel))}°</span>`;
+ $('#qInfo').textContent=`Ka'bagacha ${km<10?km.toFixed(1).replace('.',','):Math.round(km).toLocaleString('ru-RU')} km · ${qPos?'GPS bo\'yicha':'mehmonxona joylashuvi bo\'yicha'}`}
+function onOri(e){let h=null;if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)h=360-e.alpha;if(h==null)return;
+ const so=(screen.orientation&&screen.orientation.angle)||0;qHead=(h+so+360)%360;drawQb()}
+async function qStart(){
+ if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){try{if(await DeviceOrientationEvent.requestPermission()!=='granted')toast('Kompasga ruxsat berilmadi')}catch(e){}}
+ if(!qListen){qListen='ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation';addEventListener(qListen,onOri)}
+ $('#qStart').textContent='Joylashuv aniqlanmoqda…';const p=await getPos();if(p)qPos=p;$('#qStart').textContent='Qayta aniqlash';drawQb();
+ setTimeout(()=>{if(qHead==null)$('#qNote').textContent='Bu qurilmada kompas topilmadi. Shimolni toping va Ka\'ba belgisi ko\'rsatgan tomonga buriling.'},2500)}
+$('#qStart').onclick=qStart;
+hooks.qibla={enter(){drawQb()},leave(){if(qListen){removeEventListener(qListen,onOri);qListen=null;qHead=null}}};
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-audio]');if(!b)return;toast('Audio tez orada qo\'shiladi');const m=b.parentElement.querySelector('[data-audio-msg]');if(m){m.textContent='Audio tez orada — hozircha matnni o\'qing';m.style.color='var(--au)'}});
 drawSteps();drawC();drawR();drawD();drawO();calcJ();drawP();drawQ();drawZ();drawPh();fx();drawPT();drawNear();route();handleJoin();
 }

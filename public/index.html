@@ -295,6 +295,33 @@ section.v{display:none;padding-top:18px}#v-bosh{padding-top:0}section.v.on{displ
 <p class="note">GPS Masjidul Harom ichida (ko'p qavatli, tirband joyda) xato berishi mumkin: aniqlik 35 m dan yomon bo'lsa nuqtalar hisobga olinmaydi. Har doim o'z hisobingizni ham yuriting.</p>
 </section>
 
+<!-- QIBLA -->
+<style>
+.qwrap{position:relative;width:min(82vw,340px);margin:20px auto 10px;aspect-ratio:1}
+.qwrap::before{content:"";position:absolute;left:50%;top:-14px;transform:translateX(-50%);border:12px solid transparent;border-bottom:18px solid var(--em);border-top:0;z-index:2}
+.qdial{width:100%;height:100%;transition:transform .25s ease-out;border-radius:50%;box-shadow:0 10px 30px rgba(6,57,46,.18)}
+.qdial svg{width:100%;height:100%;display:block}
+.qwrap.ok .qdial{box-shadow:0 0 0 8px rgba(46,204,113,.45),0 10px 30px rgba(6,57,46,.18)}
+.qwrap.ok::before{border-bottom-color:#2ECC71}
+.qstat{text-align:center;min-height:64px}.qstat b{display:block;font:700 clamp(24px,6vw,30px) Lora,serif;color:var(--ink)}.qstat span{color:var(--mut)}
+.qwrap.ok+.qstat b{color:#1E8449}
+.walker .l1,.walker .l2,.walker .a1,.walker .a2{transform-box:fill-box;transform-origin:50% 0}
+.walker.mv .l1,.walker.mv .a2{animation:wk .45s ease-in-out infinite alternate}
+.walker.mv .l2,.walker.mv .a1{animation:wk .45s ease-in-out infinite alternate-reverse}
+@keyframes wk{from{transform:rotate(-26deg)}to{transform:rotate(26deg)}}
+@media (prefers-reduced-motion:reduce){.walker.mv path{animation:none}.qdial{transition:none}}
+</style>
+<section class="v" id="v-qibla">
+<nav class="sub" data-sub="amal"></nav>
+<h1 style="font-size:30px">Qibla</h1>
+<p class="mut">Telefonni tekis, kaftingizda ushlang. Ka'ba belgisi yashil uchburchak ostiga kelganda — qibla shu tomonda.</p>
+<div class="qwrap" id="qWrap"><div class="qdial" id="qDial"></div></div>
+<div class="qstat" id="qStat" aria-live="polite"></div>
+<div style="text-align:center"><button class="btn au" id="qStart" style="min-height:56px;font-size:18px;padding:10px 28px">Kompasni yoqish</button></div>
+<p class="mut" id="qInfo" style="text-align:center;margin-bottom:0"></p>
+<p class="note" id="qNote" style="text-align:center">Temir buyumlar va mashina ichida kompas xato ko'rsatishi mumkin. Kompas noto'g'ri ko'rsatsa, telefonni havoda "8" raqami shaklida aylantiring.</p>
+</section>
+
 <!-- DUOLAR -->
 <style>
 .play{width:48px;height:48px;border-radius:50%;border:0;background:var(--au);color:#2A2208;font-size:18px;cursor:pointer;flex:none;display:grid;place-items:center}
@@ -310,7 +337,7 @@ section.v{display:none;padding-top:18px}#v-bosh{padding-top:0}section.v.on{displ
 <p class="mut">Arabcha matn, o'qilishi va ma'nosi.</p>
 <input class="srch" id="duaQ" type="search" placeholder="Qidirish: talbiya, sa'y, tavof…" aria-label="Duo qidirish">
 <div id="duaList"></div>
-<p class="note">Namuna kontent — tasdiqlash va audio keyingi bosqichda qo'shiladi.</p>
+<p class="note">Namuna kontent — tasdiqlanishi kerak. Audio tez orada qo'shiladi.</p>
 </section>
 
 <!-- XARITA -->
