@@ -17,6 +17,7 @@ npm start              # http://localhost:3000, panel: /turfirma/
 
 ## API
 `/api/chat` (Claude, kb.json system promptda) · `/api/vision` (rasm tarjimasi) · `/api/groups/:id` GET · `/location` POST `{id,name,lat,lon,sos,note}` · `/messages` GET/POST · `/sos-clear` POST · `/settings` POST `{radius}` · `/api/health`.
+Yaqin joylar: `/api/near?cat=&lat=&lon=` (`server/near.js`: Overpass → Photon → boshqa oynalar, 24 soat kesh). Piyoda yo'l: brauzerdan `routing.openstreetmap.de/routed-foot` (OSRM). Ilovada Google/Nusuk havolalari yo'q — hamma narsa ilova ichidagi xaritada.
 Profillar: `/api/auth/start|status|demo-confirm|logout` · `/api/me` · `/api/me/group|stage` · `/api/family` · `/api/family/invite|remove`. Guruh `messages` POST, `sos-clear`, `settings` — faqat `turfirma` tokeni bilan. Kirish: Telegram botda o'z kontaktini ulashish (`TELEGRAM_BOT_TOKEN` yo'q bo'lsa — demo tasdiqlash). Turfirma kodi: `AGENCY_CODE`.
 Model: `ANTHROPIC_MODEL` (standart `claude-sonnet-5-5`), header `anthropic-version: 2026-10-21`. Kalit faqat serverda.
 

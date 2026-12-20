@@ -23,8 +23,9 @@ Hamma profillarga kirish **Telegram bot orqali** tasdiqlanadi (parolsiz, telefon
 | **Geozona** | Turfirma radiusni belgilaydi; ziyoratchi undan chiqsa, uning telefonida va turfirma panelida ogohlantirish. |
 | **Umra va Haj yo'riqnomasi** | Bosqichma-bosqich, progress qurilmada saqlanadi. |
 | **Duolar, arabcha iboralar** | Arabcha matn, o'qilishi, ma'nosi. 18 ta ibora (salomlashish, taksi, savdo, yordam) ▶ tugmasi bilan arabcha ovozda o'qiladi, sekin rejim bor. |
-| **Mehmonxona yaqinida** | Bozorlar, savdo markazlari, tilla bozori, avtomobil bozori, dorixona, oshxona, valyuta ayirboshlash, shifoxona — OpenStreetMap (Overpass) dan masofa bilan; piyoda yo'l. |
-| **Joylar va ziyoratlar** | Mehmonxonam, uchrashuv nuqtasi, Makka va Madina ziyorat joylari, Nusuk havolasi. |
+| **Joylar va yo'l (ilova ichidagi xarita)** | Google'ga chiqmasdan: katta ikonkali toifalar (Muhim, Masjidlar, Bozorlar, Do'konlar, Tarixiy joy va muzey, Tilla bozori, Dorixona, Oshxona, Pul almashtirish, Shifoxona), xaritada piyoda yo'l chizig'i va burilishlar ro'yxati, 4 ta tezkor tugma (Mehmonxonaga yo'l, Haram/Nabaviyga yo'l, Taksiga ko'rsatish, Uchrashuv nuqtasi). |
+| **Mehmonxonam va taksi kartasi** | Mehmonxonani GPS bilan yoki xaritadan bir marta biriktirish, lotincha va arabcha nomi. Taksi kartasi: arabcha katta yozuv, «Haydovchiga eshittirish» (arabcha ovoz), haydovchi skanerlaydigan QR. |
+| **Ravza vaqtim** | Ravzai sharifga kirish vaqtini saqlash va qolgan vaqtni ko'rsatish. |
 | **Namoz vaqtlari** | Makka/Madina uchun Umm al-Qura usulida hisoblanadi, keyingi namozgacha vaqt. |
 | **Tezkor yordam** | So'm / riyol / dollar kalkulyatori, Saudiyadagi favqulodda raqamlar. |
 | **Profillar** | Ziyoratchi, oila a'zosi, turfirma operatori. Kirish Telegram bot orqali: ilova kod beradi → botda «Raqamni ulashish» → ilova avtomatik kiradi. |
@@ -98,6 +99,7 @@ API:
 | `POST /api/me/group` · `POST /api/me/stage` | Ziyoratchi: guruhni bog'lash · safar bosqichini belgilash |
 | `POST /api/family/invite` · `POST /api/family/remove` | Ziyoratchi: oila taklif kodi · ruxsatni olib tashlash |
 | `GET /api/family` | Oila a'zosi: ziyoratchi bosqichlari, SOS, joylashuv |
+| `GET /api/near?cat=&lat=&lon=` | Yaqin joylar (toifa: `masjid`, `bozor`, `dokon`, `tarix`, `tilla`, `dori`, `taom`, `valyuta`, `shifo`). Overpass → Photon zaxirasi, 24 soat kesh |
 
 Token `Authorization: Bearer <token>` sarlavhasida yuboriladi. API kaliti brauzerga hech qachon berilmaydi. AI so'rovlari IP bo'yicha cheklangan (daqiqasiga 20 ta), kirish so'rovlari — daqiqasiga 10 ta.
 

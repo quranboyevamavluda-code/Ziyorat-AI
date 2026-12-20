@@ -35,7 +35,7 @@ I.cam='<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>';
 const TILES=[['hisob','GPS tavof','count'],['guruh','Guruh xaritasi','map'],['ai',"AI so'rash",'ai'],['@cam','Kamera tarjima','cam'],['duolar','Duolar','hand'],['xarita','Yaqin joylar','pin'],['yordam','Iboralar','lang']];
 $('#tiles').innerHTML=TILES.map(([id,t,i])=>`<div class="tile" role="${id[0]==='@'?'button':'link'}" tabindex="0" ${id[0]==='@'?`data-act="${id.slice(1)}"`:`data-go="${id}"`}><i>${ico(i)}</i>${t}</div>`).join('')+`<div class="tile sos" role="button" tabindex="0" data-act="sos"><i>${ico('sos')}</i>SOS</div>`;
 const MENU=[['Ibodat',[['umra','book','Umra va Haj yo\'riqnomasi','Bosqichma-bosqich, progress bilan'],['hisob','count','GPS hisoblagich','Tavof va sa\'yni avtomatik sanash'],['duolar','hand','Duolar','Arabcha matn, o\'qilishi va ma\'nosi']]],
-['Safarda',[['guruh','users','Guruhlarim','A\'zolar xaritada, xabarlar, SOS'],['ai','ai','Ziyorat AI yordamchi','Savollarga manbali javob'],['xarita','map','Joylar va yaqin atrof','Mehmonxonam, bozor va do\'konlar, ziyorat joylari'],['yordam','lang','Iboralar va tezkor yordam','Ovozli arabcha iboralar, valyuta, favqulodda raqamlar']]],
+['Safarda',[['guruh','users','Guruhlarim','A\'zolar xaritada, xabarlar, SOS'],['ai','ai','Ziyorat AI yordamchi','Savollarga manbali javob'],['xarita','map','Joylar va yo\'l','Ilova ichidagi xarita: mehmonxona, bozor, masjid, taksi kartasi'],['yordam','lang','Iboralar va tezkor yordam','Ovozli arabcha iboralar, valyuta, favqulodda raqamlar']]],
 ['Tayyorgarlik va oila',[['oqish','cap','O\'qish markazi','Darslar va test'],['oila','heart','Oila va mahalla','Kuzatuv, duo omonati, turfirmani tekshirish']]],
 ['Ilova',[['profil','users','Profilim','Telegram orqali kirish, oila a\'zolari, safar bosqichlari'],['sozlama','grid','Sozlamalar','Kirill yozuvi, katta shrift, o\'rnatish']]]];
 $('#menu').innerHTML=MENU.map(([g,items])=>`<h3>${g}</h3>`+items.map(([id,i,t,d])=>`<a class="mi" href="#${id}"><i>${ico(i)}</i><span><b>${t}</b><small>${d}</small></span>›</a>`).join('')).join('');
@@ -159,10 +159,6 @@ const DUAS=[
 function drawD(){const q=($('#duaQ').value||'').toLowerCase();$('#duaList').innerHTML=DUAS.filter(d=>(d.t+d.k).toLowerCase().includes(q)).map(d=>`<div class="card dua"><b>${d.t}</b><div class="ar" lang="ar">${d.ar}</div><div class="tr">${d.tr}</div><div>${d.m}</div><div class="row" style="margin-top:10px"><button class="btn gh" data-copy="${esc(d.ar+'\n'+d.tr+'\n'+d.m)}">Nusxa olish</button><span class="tag">Audio — tez orada</span></div></div>`).join('')||'<p class="mut">Topilmadi</p>';if(cyrOn)applyCyr()}
 $('#duaQ').addEventListener('input',drawD);
 document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(c){navigator.clipboard?.writeText(c.dataset.copy).then(()=>toast('Nusxa olindi'),()=>toast('Nusxa olib bo\'lmadi'))}});
-
-/* places */
-const PL=[['Masjidul Harom','Makka',21.4225,39.8262,''],['Mehmonxonam','Al Safwa Tower · namuna',21.4189,39.8256,'au'],['Guruh uchrashuv nuqtasi','1-darvoza (Qirol Abdulaziz) · namuna',21.4219,39.8247,'au'],['Masjidun Nabaviy','Madina',24.4672,39.6112,''],['Qubo masjidi','Madina',24.4393,39.6173,'']];
-$('#places').innerHTML=PL.map(([n,s,la,lo,c])=>`<div class="card pl"><span class="pin ${c}">${ico('pin',22)}</span><div style="flex:1"><b>${n}</b><div class="mut">${s}</div></div><a class="btn gh" style="text-decoration:none" href="https://www.google.com/maps/search/?api=1&query=${la},${lo}" target="_blank" rel="noopener">Yo'l</a></div>`).join('');
 
 /* Guruhlarim: xarita va a'zolar */
 const GROUPS=[{id:'12',name:'Guruh № 12',sub:'Umra · 15–24 fev',lead:'Jamshid Karimov'},{id:'13',name:'Guruh № 13',sub:'Umra · 1–10 mar',lead:'Akmal Yusupov'}];
@@ -300,33 +296,140 @@ function drawPT(){const now=new Date(),t=prayTimes(now,hotel.lat,hotel.lon,3);
  <div class="ptl">${PN.map(([k,n],i)=>`<div class="${i===ni?'nx':(!wrap&&i<ni?'past':'')}"><i></i>${n}<b>${hm(t[k])}</b></div>`).join('')}</div>`;if(cyrOn)applyCyr()}
 setInterval(drawPT,60000);
 
-/* Mehmonxona yaqinidagi joylar (OpenStreetMap / Overpass) */
-const NC=[['bozor','Bozorlar','["amenity"="marketplace"]',5000,'market souq'],['savdo','Savdo markazlari','["shop"~"^(mall|department_store|supermarket)$"]',3000,'shopping mall'],['tilla','Tilla bozori','["shop"="jewelry"]',4000,'gold souq'],['avto','Avtomobil bozori','["shop"="car"]',20000,'car market'],['dori','Dorixona','["amenity"="pharmacy"]',2000,'pharmacy'],['taom','Oshxonalar','["amenity"~"^(restaurant|fast_food)$"]',1500,'restaurant'],['valyuta','Valyuta ayirboshlash','["amenity"="bureau_de_change"]',3000,'money exchange'],['shifo','Shifoxona','["amenity"~"^(hospital|clinic)$"]',5000,'hospital']];
-let ncat='bozor';const nearCache={};
-$('#nearCats').innerHTML=NC.map(([k,n])=>`<button type="button" data-n="${k}">${n}</button>`).join('');
-const gq=(q)=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q+' near '+hotel.lat.toFixed(5)+','+hotel.lon.toFixed(5))}`;
-async function drawNear(){$('#hotelName').textContent=hotel.name;$('#hotelSub').textContent=`${hotel.city} · ${hotel.lat.toFixed(4)}, ${hotel.lon.toFixed(4)}`;
- $$('#nearCats button').forEach(b=>{b.style.background=b.dataset.n===ncat?'var(--em)':'';b.style.color=b.dataset.n===ncat?'#fff':''});
- const c=NC.find(z=>z[0]===ncat),key=ncat+hotel.lat.toFixed(3)+hotel.lon.toFixed(3);
- $('#nearList').innerHTML='<p class="mut">Qidirilmoqda…</p>';$('#nearNote').textContent='';
- let rows=nearCache[key]||store.get('near_'+key,null);
- if(!rows){try{const q=`[out:json][timeout:15];(nwr${c[2]}(around:${c[3]},${hotel.lat},${hotel.lon}););out center 40;`;
-   const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q),headers:{'content-type':'application/x-www-form-urlencoded'}});if(!r.ok)throw 0;const j=await r.json();
-   rows=j.elements.map(e=>{const la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon,tg=e.tags||{};return{n:tg['name:uz']||tg['name:en']||tg.name||'',ar:tg.name&&tg.name!==(tg['name:en']||'')?tg.name:'',la,lo}}).filter(r=>r.n&&r.la).map(r=>Object.assign(r,{d:dist([hotel.lat,hotel.lon],[r.la,r.lo])})).sort((a,b)=>a.d-b.d).slice(0,12);
-   nearCache[key]=rows;store.set('near_'+key,rows)}catch(e){rows=null}}
- if(ncat!==c[0])return;
- if(rows&&rows.length){$('#nearList').innerHTML=rows.map(r=>`<div class="mem"><span class="av" style="background:var(--em)">${ico('pin',18)}</span><div style="flex:1"><b>${esc(r.n)}</b><div class="mut">${fmtD(r.d)} · ${Math.max(1,Math.round(r.d/80))} daq piyoda</div></div><a class="btn gh" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${r.la},${r.lo}&travelmode=walking">Yo'l</a></div>`).join('');$('#nearNote').textContent='Ma\'lumot: © OpenStreetMap hissadorlari. Ish vaqtini joyida aniqlang.'}
- else $('#nearList').innerHTML=`<p class="mut">${rows?'Yaqin atrofda topilmadi.':'Ro\'yxatni yuklab bo\'lmadi (internet kerak).'} Xaritada qidirib ko'ring:</p><a class="btn" style="text-decoration:none;display:inline-grid;place-items:center" target="_blank" rel="noopener" href="${gq(c[4])}">${c[1]} — xaritada qidirish</a>`;
- if(cyrOn)applyCyr()}
-$('#nearCats').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b){ncat=b.dataset.n;drawNear()}});
-$('#hotelHere').onclick=()=>{if(!('geolocation' in navigator)){toast('GPS mavjud emas');return}
- navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude,lo=p.coords.longitude,city=dist([la,lo],[24.47,39.61])<dist([la,lo],KAABA)?'Madina':'Makka';hotel={city,name:'Mehmonxonam',lat:la,lon:lo};store.set('hotel',hotel);toast('Mehmonxona joylashuvi saqlandi');drawNear();drawPT()},()=>toast('GPS ruxsati berilmadi'),{enableHighAccuracy:true,timeout:15000})};
+/* Joylar: ilova ichidagi xarita — mehmonxona, toifalar, piyoda yo'l, taksi kartasi */
+Object.assign(I,{
+mosque:'<path d="M4 21V12h16v9M2 21h20M12 3c3.5 2 6 4.5 6 9H6c0-4.5 2.5-7 6-9zM12 3V1M10 21v-3a2 2 0 014 0v3"/>',
+market:'<path d="M3 9l2-5h14l2 5M3 9h18v1.5a3 3 0 01-6 0 3 3 0 01-6 0 3 3 0 01-6 0zM5 13v8h14v-8M10 21v-5h4v5"/>',
+bag:'<path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2"/>',
+museum:'<path d="M3 21h18M12 3l9 5H3zM5 10v8M9.5 10v8M14.5 10v8M19 10v8M4 18h16"/>',
+pharm:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/>',
+food:'<path d="M7 3v8a2 2 0 002 0V3M8 11v10M17 3c-2 0-3 3-3 6s1 4 3 4v8"/>',
+money:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 10v4M18 10v4"/>',
+hosp:'<path d="M4 21V5a2 2 0 012-2h12a2 2 0 012 2v16M2 21h20M12 7v6M9 10h6M9 21v-4h6v4"/>',
+gold:'<circle cx="12" cy="15" r="6"/><path d="M9 3h6l2 3-5 3-5-3z"/>',
+bed:'<path d="M3 19V6M3 14h18v5M21 14v-2a3 3 0 00-3-3h-7v5"/><circle cx="7" cy="11" r="2"/>',
+kaaba:'<path d="M4 7l8-3 8 3v11l-8 3-8-3zM4 7l8 3 8-3M12 10v11M4 11l8 3 8-3"/>',
+taxi:'<path d="M5 17h14v-5l-2-5H7l-2 5zM5 12h14M7 17v2M17 17v2M9 4h6l1 3H8z"/><circle cx="8" cy="14.5" r="1"/><circle cx="16" cy="14.5" r="1"/>',
+walk:'<circle cx="13" cy="4" r="2"/><path d="M10 22l2-7 3 3v6M9 13l1-5 4 1 2 4M10 8l-3 2-1 4"/>',
+gps:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/>',
+star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'});
 
-/* ziyorat joylari */
-const ZJ={Makka:[['Masjidul Harom','Ka\'ba joylashgan masjid; tavof va sa\'y shu yerda.'],['Jabal an-Nur (Hiro g\'ori)','Payg\'ambarimizga ilk vahiy nozil bo\'lgan g\'or joylashgan tog\'.'],['Savr g\'ori','Hijrat chog\'ida Payg\'ambarimiz va Abu Bakr yashiringan g\'or.'],['Arafot','Haj kuni (9-Zulhijja) vuquf qilinadigan maydon; Jabal ar-Rahma.'],['Mino','Haj kunlarida tunaladigan va jamarotlar joylashgan vodiy.'],['Muzdalifa','Arafotdan keyin tunaladigan joy.']],
-Madina:[['Masjidun Nabaviy','Payg\'ambarimiz masjidi va Ravzai sharif (ziyorat Nusuk orqali bron qilinadi).'],['Qubo masjidi','Islomdagi birinchi masjid.'],['Qiblatayn masjidi','Qibla yo\'nalishi o\'zgargan masjid.'],['Uhud tog\'i','Uhud jangi bo\'lib o\'tgan joy va shahidlar qabristoni.'],['Jannatul Baqi\'','Madinaning tarixiy qabristoni.']]};
-let zc='Makka';function drawZ(){$('#zList').innerHTML=ZJ[zc].map(([n,d])=>`<div class="card"><b>${n}</b><div class="mut">${d}</div></div>`).join('');$$('#zSeg button').forEach(b=>b.classList.toggle('on',b.dataset.z===zc));if(cyrOn)applyCyr()}
-$('#zSeg').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(b){zc=b.dataset.z;drawZ();if(hotel.name!=='Mehmonxonam'){hotel=Object.assign({city:zc},HOTELS[zc]);store.set('hotel',hotel);drawNear();drawPT()}}});
+const HARAM={Makka:{n:'Masjidul Harom',ar:'المسجد الحرام',p:[21.4225,39.8262],i:'kaaba'},Madina:{n:'Masjidun Nabaviy',ar:'المسجد النبوي',p:[24.4672,39.6112],i:'mosque'}};
+const CITY_AR={Makka:'مكة المكرمة',Madina:'المدينة المنورة'};
+// [kalit, nom, rang, ikonka, Overpass filtrlari, radius]
+const JC=[['muhim','Muhim',  '#0B5D4B','star'],
+ ['masjid','Masjidlar','#138D75','mosque',['["amenity"="place_of_worship"]["religion"="muslim"]'],1500],
+ ['bozor','Bozorlar','#D35400','market',['["amenity"="marketplace"]','["shop"="mall"]'],6000],
+ ['dokon',"Do'konlar",'#AF601A','bag',['["shop"~"^(supermarket|convenience|clothes|gift|department_store)$"]'],1200],
+ ['tarix','Tarixiy joy va muzey','#7D3C98','museum',['["tourism"="museum"]','["historic"]','["tourism"="attraction"]'],10000],
+ ['tilla','Tilla bozori','#B7950B','gold',['["shop"="jewelry"]'],4000],
+ ['dori','Dorixona','#C0392B','pharm',['["amenity"="pharmacy"]'],2500],
+ ['taom','Oshxona','#2471A3','food',['["amenity"~"^(restaurant|fast_food)$"]'],1000],
+ ['valyuta','Pul almashtirish','#1E8449','money',['["amenity"~"^(bureau_de_change|atm)$"]'],2500],
+ ['shifo','Shifoxona','#922B21','hosp',['["amenity"~"^(hospital|clinic)$"]'],6000]];
+const ZJ={Makka:[['Masjidul Harom','Ka\'ba joylashgan masjid; tavof va sa\'y shu yerda.',21.4225,39.8262],['Jabal an-Nur (Hiro g\'ori)','Payg\'ambarimizga ilk vahiy nozil bo\'lgan g\'or joylashgan tog\'.',21.4576,39.8613],['Savr g\'ori','Hijrat chog\'ida Payg\'ambarimiz va Abu Bakr yashiringan g\'or.',21.3777,39.8504],['Arafot (Jabal ar-Rahma)','Haj kuni (9-Zulhijja) vuquf qilinadigan maydon.',21.3549,39.9842],['Mino','Haj kunlarida tunaladigan va jamarotlar joylashgan vodiy.',21.4133,39.8933],['Muzdalifa','Arafotdan keyin tunaladigan joy.',21.3833,39.9367]],
+Madina:[['Masjidun Nabaviy','Payg\'ambarimiz masjidi va Ravzai sharif. Ravzaga kirish vaqti oldindan belgilanadi — vaqtingizni pastda saqlang.',24.4672,39.6112],['Qubo masjidi','Islomdagi birinchi masjid.',24.4393,39.6173],['Qiblatayn masjidi','Qibla yo\'nalishi o\'zgargan masjid.',24.4840,39.5790],['Uhud tog\'i','Uhud jangi bo\'lib o\'tgan joy va shahidlar qabristoni.',24.5020,39.6120],['Jannatul Baqi\'','Madinaning tarixiy qabristoni.',24.4672,39.6160]]};
+const MEET={Makka:['Guruh uchrashuv nuqtasi','1-darvoza (Qirol Abdulaziz) · namuna',21.4219,39.8247],Madina:['Guruh uchrashuv nuqtasi','25-darvoza · namuna',24.4682,39.6098]};
+if(!hotel.nameAr)hotel.nameAr='';
+let jmap=null,jLayer=null,jRoute=null,jMe=null,jHotelMk=null,jcat='muhim',jPos=null,jPick=false,jSel=null,jWatch=null;const jCache={};
+const jIcon=(c,i,big)=>L.divIcon({className:'',iconSize:big?[44,44]:[34,34],iconAnchor:big?[22,22]:[17,17],html:`<div class="jmk${big?' big':''}" style="background:${c}">${ico(i,big?22:17)}</div>`});
+const walkMin=m=>Math.max(1,Math.round(m/75));
+const isSample=()=>!hotel.mine;
+$('#jcats').innerHTML=JC.map(([k,n,c,i])=>`<button type="button" data-jc="${k}" style="--c:${c}"><span>${ico(i,22)}</span>${n}</button>`).join('');
+
+function initJ(){if(jmap||!window.L){if(!window.L)$('#jmap').innerHTML='<p style="padding:20px" class="mut">Xarita uchun internet kerak. Ro\'yxat quyida.</p>';return}
+ jmap=L.map('jmap',{zoomControl:false,attributionControl:true}).setView([hotel.lat,hotel.lon],15);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(jmap);
+ L.control.zoom({position:"bottomright"}).addTo(jmap);jmap.attributionControl.setPrefix("Leaflet");
+ jLayer=L.layerGroup().addTo(jmap);
+ jmap.on('click',e=>{if(!jPick)return;jPick=false;$('#jmap').classList.remove('pick');setHotel(e.latlng.lat,e.latlng.lng);toast('Mehmonxona xaritada belgilandi')})}
+function drawHotelMk(){if(!jmap)return;if(jHotelMk)jHotelMk.remove();jHotelMk=L.marker([hotel.lat,hotel.lon],{icon:jIcon('#C9A227','bed',true),zIndexOffset:900}).addTo(jmap).on('click',()=>select({n:hotel.name,sub:'Mehmonxonam',la:hotel.lat,lo:hotel.lon,c:'#C9A227',i:'bed',hotel:1}))}
+function setHotel(la,lo){const city=dist([la,lo],HARAM.Madina.p)<dist([la,lo],HARAM.Makka.p)?'Madina':'Makka';hotel=Object.assign({},hotel,{city,lat:la,lon:lo,mine:true});if(!hotel.name||/namuna/.test(hotel.name))hotel.name='Mehmonxonam';store.set('hotel',hotel);drawHotel();drawHotelMk();jmap&&jmap.setView([la,lo],16);loadCat();drawPT()}
+
+function muhim(){const h=HARAM[hotel.city],m=MEET[hotel.city];return[{n:h.n,sub:h.ar,la:h.p[0],lo:h.p[1],c:'#0B5D4B',i:h.i},{n:m[0],sub:m[1],la:m[2],lo:m[3],c:'#C9A227',i:'users'}].concat(ZJ[hotel.city].slice(1).map(([n,d,la,lo])=>({n,sub:d,la,lo,c:'#7D3C98',i:'star'})))}
+async function fetchCat(c){const key='j_'+c[0]+hotel.lat.toFixed(3)+hotel.lon.toFixed(3);let rows=jCache[key]||store.get(key,null);if(rows)return rows;
+ // Server orqali (kesh + bir nechta Overpass oynasi)
+ const j=await api(`/api/near?cat=${c[0]}&lat=${hotel.lat.toFixed(5)}&lon=${hotel.lon.toFixed(5)}`);
+ const seen=new Set();rows=(j.rows||[]).map(e=>({n:e.uz||e.en||e.name,ar:e.name&&(e.en||e.uz)&&e.name!==(e.en||e.uz)&&/[؀-ۿ]/.test(e.name)?e.name:'',la:e.lat,lo:e.lon})).filter(x=>x.n&&x.la&&!seen.has(x.n)&&seen.add(x.n))
+  .map(x=>Object.assign(x,{d:dist([hotel.lat,hotel.lon],[x.la,x.lo])})).sort((a,b)=>a.d-b.d).slice(0,25);
+ jCache[key]=rows;store.set(key,rows);return rows}
+async function loadCat(){const c=JC.find(z=>z[0]===jcat);$$('#jcats button').forEach(b=>b.classList.toggle('on',b.dataset.jc===jcat));$('#jCatName').textContent=c[1];
+ let rows;if(jcat==='muhim')rows=muhim().map(x=>Object.assign(x,{d:dist([hotel.lat,hotel.lon],[x.la,x.lo])}));
+ else{$('#jlist').innerHTML='<p class="mut">Qidirilmoqda…</p>';try{rows=(await fetchCat(c)).map(x=>Object.assign({},x,{sub:x.ar,c:c[2],i:c[3]}))}catch(e){rows=null}if(jcat!==c[0])return}
+ if(jLayer){jLayer.clearLayers();(rows||[]).forEach(x=>L.marker([x.la,x.lo],{icon:jIcon(x.c,x.i)}).addTo(jLayer).on('click',()=>select(x)));
+  const pts=(rows||[]).slice(0,jcat==='muhim'?2:12).map(x=>[x.la,x.lo]).concat([[hotel.lat,hotel.lon]]);if(pts.length>1&&!jRoute)jmap.fitBounds(pts,{padding:[40,40],maxZoom:17})}
+ $('#jlist').innerHTML=rows&&rows.length?rows.map((x,k)=>`<button class="jrow" data-jr="${k}"><span class="jic" style="background:${x.c}">${ico(x.i,22)}</span><span style="flex:1;text-align:left"><b>${esc(x.n)}</b>${x.sub?`<span class="mut" style="display:block">${esc(x.sub).slice(0,90)}</span>`:''}</span><span class="jd">${fmtD(x.d)}<small>${walkMin(x.d)} daq</small></span></button>`).join('')
+  :`<p class="mut">${rows?'Yaqin atrofda topilmadi.':'Hozircha yuklab bo\'lmadi. Birozdan keyin toifani qayta bosing.'}</p>`;
+ $('#jlist').rows=rows||[];$('#jNote').textContent=jcat==='muhim'?'':'Ma\'lumot: © OpenStreetMap. Ish vaqtini joyida aniqlang.';if(cyrOn)applyCyr()}
+
+function select(x){jSel=x;if(jmap){jmap.setView([x.la,x.lo],Math.max(jmap.getZoom(),16));}
+ $('#jcard').innerHTML=`<div class="card jsel"><div class="row" style="gap:12px;flex-wrap:nowrap"><span class="jic" style="background:${x.c}">${ico(x.i,24)}</span><div style="flex:1"><b style="font-size:1.15em">${esc(x.n)}</b>${x.sub?`<div class="mut">${esc(x.sub).slice(0,120)}</div>`:''}<div class="mut">Mehmonxonadan ${fmtD(dist([hotel.lat,hotel.lon],[x.la,x.lo]))}</div></div></div>
+ <div class="row" style="margin-top:12px"><button class="btn" style="flex:1" data-jgo>${ico('walk',20)} Yo'l ko'rsat</button>${x.hotel?`<button class="btn au" style="flex:1" data-taxi>${ico('taxi',20)} Taksiga</button>`:''}</div></div>`;
+ $('#jcard').scrollIntoView({block:'nearest',behavior:'smooth'})}
+
+function getPos(){return new Promise(ok=>{if(!('geolocation' in navigator))return ok(null);navigator.geolocation.getCurrentPosition(p=>ok([p.coords.latitude,p.coords.longitude]),()=>ok(null),{enableHighAccuracy:true,timeout:10000,maximumAge:30000})})}
+function drawMe(p){if(!jmap||!p)return;if(jMe)jMe.setLatLng(p);else jMe=L.marker(p,{icon:L.divIcon({className:'',iconSize:[22,22],iconAnchor:[11,11],html:'<div class="jme"></div>'}),zIndexOffset:1000}).addTo(jmap)}
+const TURN={left:'chapga',right:'o\'ngga','slight left':'biroz chapga','slight right':'biroz o\'ngga','sharp left':'keskin chapga','sharp right':'keskin o\'ngga',straight:'to\'g\'ri',uturn:'orqaga'};
+function stepTxt(s){const t=s.maneuver.type,m=s.maneuver.modifier;if(t==='depart')return'Yo\'lga chiqing';if(t==='arrive')return'Yetib keldingiz';if(t==='roundabout'||t==='rotary')return'Aylanma yo\'ldan o\'ting';return m==='straight'||!m?'To\'g\'ri yuring':(TURN[m]||m)[0].toUpperCase()+(TURN[m]||m).slice(1)+' buriling'}
+async function routeTo(x){const to=[x.la,x.lo];let from=jPos||await getPos(),note='';
+ if(from&&dist(from,to)>40000)from=null;
+ if(!from){from=x.hotel?HARAM[hotel.city].p:[hotel.lat,hotel.lon];note=x.hotel?`GPS yoqilmagan — ${HARAM[hotel.city].n}dan hisoblandi.`:'GPS yoqilmagan — mehmonxonadan hisoblandi.'}else{jPos=from;drawMe(from)}
+ $('#jroute').innerHTML='<div class="card"><p class="mut" style="margin:0">Yo\'l chizilmoqda…</p></div>';
+ let line=[from,to],d=dist(from,to),steps=[];
+ try{const r=await fetch(`https://routing.openstreetmap.de/routed-foot/route/v1/foot/${from[1]},${from[0]};${to[1]},${to[0]}?overview=full&geometries=geojson&steps=true`);if(!r.ok)throw 0;const j=await r.json();const rt=j.routes&&j.routes[0];if(!rt)throw 0;
+  line=rt.geometry.coordinates.map(([lo,la])=>[la,lo]);d=rt.distance;steps=rt.legs[0].steps.filter(s=>s.distance>8||s.maneuver.type==='arrive')}catch(e){note+=(note?' ':'')+'Yo\'l tarmog\'i yuklanmadi — to\'g\'ri chiziq ko\'rsatildi.'}
+ if(jmap){if(jRoute)jRoute.remove();jRoute=L.layerGroup([L.polyline(line,{color:'#fff',weight:10,opacity:.9}),L.polyline(line,{color:'#0B5D4B',weight:6,dashArray:steps.length?null:'8 10'}),L.marker(to,{icon:jIcon(x.c||'#0B5D4B',x.i||'pin',true)})]).addTo(jmap);jmap.fitBounds(line,{padding:[50,50],maxZoom:18});$('#jmapw').scrollIntoView({block:'start',behavior:'smooth'})}
+ $('#jroute').innerHTML=`<div class="card jrt"><div class="row" style="gap:12px;flex-wrap:nowrap"><span class="jic" style="background:#0B5D4B">${ico('walk',24)}</span><div style="flex:1"><div class="mut">${esc(x.n)}gacha</div><b style="font:700 1.5em Lora,serif;display:block">${fmtD(d)} · ${walkMin(d)} daqiqa</b></div><button class="btn gh" data-jclr aria-label="Yo'lni yopish">✕</button></div>
+ ${steps.length?`<ol class="jsteps">${steps.slice(0,10).map(s=>`<li><b>${stepTxt(s)}</b>${s.name?` — ${esc(s.name)}`:''}<span class="mut"> ${s.distance>8?fmtD(s.distance):''}</span></li>`).join('')}</ol>`:''}
+ ${note?`<p class="note">${esc(note)}</p>`:''}<p class="note">Yashil chiziq bo'ylab yuring. Ko'k nuqta — siz.</p></div>`;
+ if('geolocation' in navigator&&!jWatch){try{jWatch=navigator.geolocation.watchPosition(p=>{jPos=[p.coords.latitude,p.coords.longitude];drawMe(jPos)},()=>{},{enableHighAccuracy:true})}catch(e){}}
+ if(cyrOn)applyCyr()}
+
+function drawHotel(){$('#hotelCard').innerHTML=`<div class="row" style="gap:12px;flex-wrap:nowrap"><span class="jic" style="background:#C9A227;color:#2A2208">${ico('bed',24)}</span><div style="flex:1"><b style="font-size:1.15em">${esc(hotel.name)}</b>${hotel.nameAr?`<div lang="ar" dir="rtl" style="font-size:1.1em">${esc(hotel.nameAr)}</div>`:''}<div class="mut">${hotel.city} · ${isSample()?'<b style="color:var(--red)">namuna — o\'z mehmonxonangizni biriktiring</b>':'joylashuv biriktirilgan ✓'}</div></div></div>
+ <div class="jbtns"><button class="btn" data-jh="gps">${ico('gps',20)} Hozir mehmonxonadaman</button><button class="btn gh" data-jh="pick">${ico('map',20)} Xaritadan belgilash</button></div>
+ <details class="jdet"${isSample()?' open':''}><summary>Mehmonxona nomini yozish</summary><label>Nomi (lotincha)<input class="inp" id="hName" value="${esc(hotel.name)}" placeholder="Masalan: Hilton Makkah"></label><label>Arabcha nomi (taksi uchun, mehmonxona kartasidan)<input class="inp" id="hAr" dir="rtl" lang="ar" value="${esc(hotel.nameAr||'')}" placeholder="فندق ..."></label><button class="btn au" data-jh="save" style="width:100%;margin-top:10px">Saqlash</button></details>`;if(cyrOn)applyCyr()}
+
+function openTaxi(){const nm=hotel.nameAr||hotel.name,city=CITY_AR[hotel.city];const phrase=`من فضلك، خذني إلى ${nm}، ${city}`;
+ $('#taxiBody').innerHTML=`<div class="ar" lang="ar" dir="rtl">من فضلك خذني إلى هذا الفندق</div><div class="mut" style="color:#555">Iltimos, meni shu mehmonxonaga olib boring</div>
+ <div class="tx-name" lang="ar" dir="rtl">${esc(nm)}</div>${hotel.nameAr?`<div style="font-weight:700">${esc(hotel.name)}</div>`:''}<div lang="ar" dir="rtl" style="font-size:1.2em">${city}</div>
+ <button class="btn au tx-say" data-say="${esc(phrase)}">▶ Haydovchiga eshittirish</button>
+ <div class="tx-qr"><div id="taxiQr"></div><small>Haydovchi o'z telefoni kamerasi bilan skanerlasa, xaritasida yo'l ochiladi<br><span lang="ar" dir="rtl">امسح الرمز لفتح الموقع على الخريطة</span></small></div>
+ <div class="mut" style="color:#555;font-size:13px">${hotel.lat.toFixed(5)}, ${hotel.lon.toFixed(5)}</div>
+ ${isSample()?'<p style="color:#C0392B;font-weight:700;margin:6px 0 0">Bu namuna mehmonxona. Avval o\'z mehmonxonangizni biriktiring.</p>':''}`;
+ try{const q=qrcode(0,'M');q.addData(`https://maps.google.com/?q=${hotel.lat.toFixed(6)},${hotel.lon.toFixed(6)}`);q.make();$('#taxiQr').innerHTML=q.createSvgTag({cellSize:4,margin:1,scalable:true});const s=$('#taxiQr svg');if(s){s.style.width='150px';s.style.height='auto'}}catch(e){}
+ $('#taxiDlg').classList.add('on')}
+
+function drawRavza(){const t=store.get('ravza','');let left='';if(t){const ms=new Date(t)-Date.now();left=ms>0?`${Math.floor(ms/864e5)?Math.floor(ms/864e5)+' kun ':''}${Math.floor(ms/36e5)%24} soat ${Math.floor(ms/6e4)%60} daqiqa qoldi`:'Vaqt o\'tdi'}
+ $('#ravza').innerHTML=`<p class="mut" style="margin-top:0">Ravzai sharifga kirish vaqtingizni yozib qo'ying — ilova eslatib turadi. Darvoza va navbat haqida guruh rahbaringizdan so'rang.</p>
+ <label>Kirish vaqti<input class="inp" type="datetime-local" id="ravzaT" value="${esc(t)}" style="width:100%"></label>${t?`<p style="margin:10px 0 0"><b class="big">${left}</b></p>`:''}
+ <div class="row" style="margin-top:10px"><button class="btn" data-rv="save" style="flex:1">Saqlash</button>${t?'<button class="btn gh" data-rv="del">O\'chirish</button>':''}<button class="btn gh" data-rv="go">${ico('walk',18)} Nabaviyga yo'l</button></div>`;if(cyrOn)applyCyr()}
+
+$('#jq').innerHTML=`<button data-jq="hotel"><span style="background:#C9A227;color:#2A2208">${ico('bed',26)}</span>Mehmonxonaga yo'l</button><button data-jq="haram"><span>${ico('kaaba',26)}</span><b id="jqH">Masjidul Haromga yo'l</b></button><button data-jq="taxi"><span style="background:#2C3E50">${ico('taxi',26)}</span>Taksiga ko'rsatish</button><button data-jq="meet"><span style="background:#7D3C98">${ico('users',26)}</span>Uchrashuv nuqtasi</button>`;
+function drawNear(){$('#jqH').textContent=HARAM[hotel.city].n+'ga yo\'l';drawHotel();drawRavza();loadCat()}
+let zc=hotel.city;function drawZ(){$('#zList').innerHTML=ZJ[zc].map(([n,d],k)=>`<div class="card pl"><span class="pin">${ico(k?'star':(zc==='Makka'?'kaaba':'mosque'),22)}</span><div style="flex:1"><b>${n}</b><div class="mut">${d}</div></div><button class="btn gh" data-zj="${k}">Xaritada</button></div>`).join('');$$('#zSeg button').forEach(b=>b.classList.toggle('on',b.dataset.z===zc));if(cyrOn)applyCyr()}
+$('#zSeg').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;zc=b.dataset.z;drawZ();if(isSample()){hotel=Object.assign({city:zc,nameAr:''},HOTELS[zc]);store.set('hotel',hotel);drawNear();drawHotelMk();jmap&&jmap.setView([hotel.lat,hotel.lon],15);drawPT()}});
+
+$('#v-xarita').addEventListener('click',async e=>{
+ const c=e.target.closest('[data-jc]');if(c){jcat=c.dataset.jc;loadCat();return}
+ const r=e.target.closest('[data-jr]');if(r){select($('#jlist').rows[+r.dataset.jr]);return}
+ if(e.target.closest('[data-jgo]')&&jSel){routeTo(jSel);return}
+ if(e.target.closest('[data-jclr]')){if(jRoute)jRoute.remove();jRoute=null;$('#jroute').innerHTML='';if(jWatch!=null){try{navigator.geolocation.clearWatch(jWatch)}catch(x){}jWatch=null}return}
+ const q=e.target.closest('[data-jq]');if(q){const k=q.dataset.jq,h=HARAM[hotel.city],m=MEET[hotel.city];
+  if(k==='hotel')routeTo({n:hotel.name,la:hotel.lat,lo:hotel.lon,c:'#C9A227',i:'bed',hotel:1});
+  if(k==='haram')routeTo({n:h.n,la:h.p[0],lo:h.p[1],c:'#0B5D4B',i:h.i});
+  if(k==='meet')routeTo({n:m[0],la:m[2],lo:m[3],c:'#C9A227',i:'users'});
+  if(k==='taxi')openTaxi();return}
+ const z=e.target.closest('[data-zj]');if(z){const [n,d,la,lo]=ZJ[zc][+z.dataset.zj];select({n,sub:d,la,lo,c:'#7D3C98',i:'star'});$('#jmapw').scrollIntoView({block:'start',behavior:'smooth'});return}
+ const h=e.target.closest('[data-jh]');if(h){const k=h.dataset.jh;
+  if(k==='gps'){toast('Joylashuv aniqlanmoqda…');const p=await getPos();if(!p){toast('GPS ruxsati berilmadi yoki signal yo\'q');return}setHotel(p[0],p[1]);toast('Mehmonxona joylashuvi saqlandi')}
+  if(k==='pick'){jPick=true;$('#jmap').classList.add('pick');$('#jmapw').scrollIntoView({block:'start',behavior:'smooth'});toast('Xaritada mehmonxonangizni bosing')}
+  if(k==='save'){const n=$('#hName').value.trim(),a=$('#hAr').value.trim();if(n)hotel.name=n;hotel.nameAr=a;store.set('hotel',hotel);drawHotel();drawHotelMk();toast('Saqlandi')}return}
+ const v=e.target.closest('[data-rv]');if(v){const k=v.dataset.rv;if(k==='save'){const t=$('#ravzaT').value;if(!t){toast('Vaqtni tanlang');return}store.set('ravza',t);toast('Ravza vaqti saqlandi')}if(k==='del')store.set('ravza','');
+  if(k==='go'){const h=HARAM.Madina;routeTo({n:h.n,la:h.p[0],lo:h.p[1],c:'#0B5D4B',i:'mosque'});return}drawRavza()}});
+$('#jMeBtn').innerHTML=ico('gps',24);$('#jMeBtn').onclick=async()=>{const p=await getPos();if(!p){toast('GPS ruxsati berilmadi');return}jPos=p;drawMe(p);jmap&&jmap.setView(p,17)};
+document.addEventListener('click',e=>{if(e.target.closest('[data-taxi]'))openTaxi();if(e.target.closest('#taxiClose'))$('#taxiDlg').classList.remove('on')});
+setInterval(()=>{if(cur==='xarita'&&store.get('ravza',''))drawRavza()},60000);
+hooks.xarita={enter(){initJ();setTimeout(()=>{if(!jmap)return;jmap.invalidateSize();drawHotelMk();if(!hooks.xarita.done){hooks.xarita.done=1;loadCat()}},60)}};
 
 /* Ziyorat AI: Claude API (server orqali), oflayn zaxira baza */
 let KB=[];fetch('kb.json').then(r=>r.json()).then(j=>KB=j).catch(()=>{});
@@ -340,7 +443,7 @@ const ACT=[[/tavof|aylan/i,[['hisob','GPS hisoblagichni ochish']],["Sa'y qanday 
 [/ehrom|ihrom|miqot|niyat/i,[['umra','Umra bosqichlari']],["Talbiya qanday aytiladi?","Miqot qayerda?"]],
 [/talbiya|labbay|duo/i,[['duolar','Duolarni ochish']],[]],
 [/adash|yo.?qol|sos|topolma/i,[['guruh','Guruhim va SOS']],["Mehmonxonaga qanday qaytaman?"]],
-[/ravza|nusuk|ruxsat/i,[['@https://www.nusuk.sa/','Nusuk\'ni ochish']],[]],
+[/ravza|nusuk|ruxsat/i,[['xarita','Ravza vaqtimni saqlash']],[]],
 [/haj|arafot|mino|muzdalifa|jamarot/i,[['umra','Haj bosqichlari']],["Arafot kuni nima qilinadi?"]],
 [/pul|valyuta|riyol|kurs|dollar/i,[['yordam','Valyuta kalkulyatori']],[]],
 [/shifokor|kasal|911|997|tez yordam/i,[['yordam','Favqulodda raqamlar']],[]],

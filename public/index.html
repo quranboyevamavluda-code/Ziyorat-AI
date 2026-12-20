@@ -322,25 +322,60 @@ section.v{display:none;padding-top:18px}#v-bosh{padding-top:0}section.v.on{displ
 .cardAr .ar{font-size:1.7em;direction:rtl}
 </style>
 <section class="v" id="v-xarita">
-<h1 style="font-size:30px">Joylar</h1>
-<p class="mut">Saqlangan manzillar oflayn ko'rinadi. Yo'l uchun xarita ilovasida ochiladi.</p>
-<div class="ttl"><h2>Mehmonxona yaqinida</h2></div>
-<div class="card">
-<b id="hotelName">Mehmonxonam</b><div class="mut" id="hotelSub"></div><button class="btn gh" id="hotelHere" style="margin-top:8px">Turgan joyim — mehmonxonam</button>
-<div class="chips" id="nearCats" style="margin-top:10px"></div>
-<div id="nearList"></div>
-<p class="note" id="nearNote"></p>
+<style>
+.jq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+@media(min-width:900px){.jq{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.jq button{display:flex;align-items:center;gap:10px;min-height:68px;padding:10px 12px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;text-align:left;cursor:pointer;line-height:1.25;font-size:15px}
+.jq button b{font:inherit}
+.jq span{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;background:var(--em);color:#fff}
+.jmapw{position:relative;margin:0 -16px;isolation:isolate}
+#jmap{height:min(58vh,460px);background:#dfe8e3;border-top:2px solid var(--au);border-bottom:2px solid var(--au)}
+#jmap.pick{cursor:crosshair;outline:4px solid var(--au);outline-offset:-4px}
+.jcats{display:flex;gap:8px;overflow-x:auto;padding:10px 0 6px;scrollbar-width:none}
+.jcats button{flex:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 14px 6px 6px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.jcats button span{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff}
+.jcats button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--card))}
+.jmk{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;color:#fff;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.jmk.big{width:44px;height:44px;border-radius:14px}
+.jme{width:22px;height:22px;border-radius:50%;background:#2C7BE5;border:4px solid #fff;box-shadow:0 0 0 6px rgba(44,123,229,.3)}
+.jfab{position:absolute;top:10px;right:10px;z-index:500}
+.jfab button{width:48px;height:48px;border-radius:14px;border:0;background:#fff;color:#0B5D4B;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.jic{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;color:#fff}
+.jrow{display:flex;gap:12px;align-items:center;width:100%;min-height:64px;padding:8px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer}
+.jrow:last-child{border-bottom:0}
+.jd{text-align:right;font-weight:700;white-space:nowrap}.jd small{display:block;color:var(--mut);font-weight:500}
+.jsel{border:2px solid var(--au)}
+.jrt{border:2px solid var(--em)}
+.jsteps{margin:12px 0 0;padding-left:22px}.jsteps li{margin:6px 0}
+.jbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.jbtns .btn,.jsel .btn,.jrt .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.jdet{margin-top:12px}.jdet summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}.jdet label{display:block;margin-top:8px;font-weight:600}.jdet .inp{width:100%;margin-top:4px}
+#taxiDlg>div{max-width:460px;background:#fff;color:#111;text-align:center;max-height:calc(100vh - 32px);overflow:auto}#taxiQr{flex:none;width:150px;line-height:0}
+#taxiBody .ar{font-size:1.7em;line-height:1.5}
+.tx-name{font-size:2.1em;font-weight:800;margin:14px 0 4px;line-height:1.3;color:#06392E}
+.tx-say{width:100%;min-height:56px;font-size:1.1em;margin:14px 0 10px}
+.tx-qr{display:flex;gap:12px;align-items:center;text-align:left;background:#F5F1E6;border-radius:14px;padding:10px;margin-bottom:8px}.tx-qr small{color:#444}
+@media(min-width:900px){.jwrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}.jmapw{margin:0}#jmap{border:2px solid var(--au);border-radius:20px;height:600px}}
+</style>
+<h1 style="font-size:30px">Joylar va yo'l</h1>
+<p class="mut">Xarita ilova ichida ishlaydi. Belgini bosing — yo'lni shu yerning o'zida ko'rsatamiz.</p>
+<div class="jq" id="jq"></div>
+<div class="jcats" id="jcats" role="toolbar" aria-label="Toifalar"></div>
+<div class="jwrap">
+<div><div class="jmapw" id="jmapw"><div id="jmap"></div><div class="jfab"><button id="jMeBtn" aria-label="Mening joyim">GPS</button></div></div><div id="jroute" style="margin-top:12px"></div><div id="jcard"></div></div>
+<div><div class="ttl" style="margin-top:12px"><h2>Yaqin atrofda</h2><span class="tag" id="jCatName"></span></div>
+<div class="card" id="jlist"></div><p class="note" id="jNote"></p></div>
 </div>
-<div class="ttl"><h2>Saqlangan manzillar</h2></div>
-<div id="places"></div>
+<div class="ttl"><h2>Mehmonxonam</h2></div>
+<div class="card" id="hotelCard"></div>
 <div class="ttl"><h2>Ziyorat joylari</h2></div>
 <div class="seg" id="zSeg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-z="Makka" class="on">Makka</button><button data-z="Madina">Madina</button></div>
 <div id="zList"></div>
-<div class="card" style="background:var(--soft)"><b>Rasmiy xizmatlar</b><p class="mut" style="margin:6px 0 10px">Ruxsatnomalar, Ravzaga yozilish va rasmiy Umra xizmatlari Saudiya Arabistonining Nusuk platformasi orqali amalga oshiriladi.</p><a class="btn gh" style="text-decoration:none;display:inline-grid;place-items:center" href="https://www.nusuk.sa/" target="_blank" rel="noopener">Nusuk'ni ochish</a></div>
-<div class="ttl"><h2>Taksi uchun karta</h2></div>
-<div class="cardAr"><div class="ar">من فضلك خذني إلى هذا الفندق</div><div style="margin:6px 0 10px">Iltimos, meni shu mehmonxonaga olib boring</div><b style="font-size:20px">Hotel Al Safwa Tower</b><div>Ibrahim Al Khalil St, Makkah</div><button class="btn au" data-say="من فضلك خذني إلى هذا الفندق" style="margin-top:10px">▶ Haydovchiga eshittirish</button></div>
-<p class="note">Mehmonxona va manzil — namuna. Haqiqiy ma'lumot turfirmadan avtomatik keladi.</p>
+<div class="ttl"><h2>Ravza ziyorati vaqtim</h2></div>
+<div class="card" id="ravza"></div>
 </section>
+<div class="dlg" id="taxiDlg" role="dialog" aria-modal="true" aria-label="Taksi kartasi"><div><div id="taxiBody"></div><button class="btn" id="taxiClose" style="width:100%;margin-top:6px">Yopish</button></div></div>
+
 
 <!-- GURUH -->
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
