@@ -2,6 +2,10 @@
 
 **Haj va Umra ziyoratchilari uchun o'zbek tilidagi AI yordamchi.** Veb-sayt sifatida ochiladi, telefonda esa ilova (PWA) sifatida o'rnatiladi va internetsiz ham ishlaydi.
 
+Loyiha ikki ilovadan iborat:
+- **Ziyoratchi ilovasi** — `/` (faqat ziyoratchilar uchun)
+- **Turfirma paneli** — `/turfirma/` (faqat turfirma operatorlari uchun: guruh xaritasi, SOS qabul qilish, guruhga xabar)
+
 ![Ziyorat AI logotipi](public/logo.svg)
 
 ## Asosiy imkoniyatlar
@@ -12,11 +16,12 @@
 | **GPS hisoblagich** | Tavof aylanalarini Ka'ba atrofidagi burchak harakati bo'yicha, sa'y qatnovlarini Safo–Marva o'qi bo'yicha avtomatik sanaydi. Demo simulyatsiya rejimi bor. |
 | **Guruhlarim** | Guruh a'zolarining joylashuvi xaritada (Leaflet + OpenStreetMap), masofa, oxirgi ko'rilgan vaqt, SOS. |
 | **Umra va Haj yo'riqnomasi** | Bosqichma-bosqich, progress qurilmada saqlanadi. |
-| **Duolar, arabcha iboralar** | Arabcha matn, o'qilishi, ma'nosi; nusxa olish. |
+| **Duolar, arabcha iboralar** | Arabcha matn, o'qilishi, ma'nosi. 18 ta ibora (salomlashish, taksi, savdo, yordam) ▶ tugmasi bilan arabcha ovozda o'qiladi, sekin rejim bor. |
+| **Mehmonxona yaqinida** | Bozorlar, savdo markazlari, tilla bozori, avtomobil bozori, dorixona, oshxona, valyuta ayirboshlash, shifoxona — OpenStreetMap (Overpass) dan masofa bilan; piyoda yo'l. |
 | **Joylar va ziyoratlar** | Mehmonxonam, uchrashuv nuqtasi, Makka va Madina ziyorat joylari, Nusuk havolasi. |
+| **Namoz vaqtlari** | Makka/Madina uchun Umm al-Qura usulida hisoblanadi, keyingi namozgacha vaqt. |
 | **Tezkor yordam** | So'm / riyol / dollar kalkulyatori, Saudiyadagi favqulodda raqamlar. |
 | **Oila va mahalla** | Oilam kuzatuvi, duo omonati, turfirmani tekshirish, safar jamg'armasi. |
-| **Turfirma paneli (CRM)** | Guruhlar, xabar yuborish, murojaatlar, savdo voronkasi. |
 | **Qulaylik** | Kirill/lotin yozuvi, keksalar uchun katta shrift, qorong'i rejim. |
 
 ## Ishga tushirish
@@ -42,7 +47,8 @@ Kalit bo'lmasa ham ilova ishlaydi: AI oflayn bazadan javob beradi, guruh xaritas
 ## Arxitektura
 
 ```
-public/            Front-end (PWA): index.html, app.js, kb.json, sw.js, manifest, ikonkalar
+public/            Ziyoratchi ilovasi (PWA): index.html, app.js, kb.json, sw.js, manifest, ikonkalar
+  turfirma/        Turfirma paneli (alohida ilova)
   vendor/leaflet/  Xarita kutubxonasi (oflayn ishlash uchun ichida)
 server/server.js   Node.js server: statik fayllar + API
 ```
@@ -55,6 +61,8 @@ API:
 | `POST /api/chat` | `{messages:[{role,content}]}` → Claude javobi `{reply}` |
 | `GET /api/groups/:id` | Guruh a'zolarining joylashuvlari |
 | `POST /api/groups/:id/location` | `{id,name,lat,lon,sos}` — o'z joylashuvini yuborish |
+| `GET/POST /api/groups/:id/messages` | Guruh xabarlari (turfirma yuboradi, ziyoratchi ko'radi) |
+| `POST /api/groups/:id/sos-clear` | Turfirma SOS ni qabul qilganini belgilaydi |
 
 API kaliti brauzerga hech qachon berilmaydi. AI so'rovlari IP bo'yicha cheklangan (daqiqasiga 20 ta).
 
@@ -64,7 +72,7 @@ API kaliti brauzerga hech qachon berilmaydi. AI so'rovlari IP bo'yicha cheklanga
 2. **Ziyorat AI** → «Tavof necha aylana?» — Claude o'zbekcha, manba bilan javob beradi.
 3. **Amallar → GPS hisoblagich** → «Demo: simulyatsiya» — aylanalar avtomatik sanaladi, sxemada harakat izi.
 4. **Guruhim** — a'zolar xaritada; «Joylashuvimni ulashish» → SOS — a'zo ro'yxatida va xaritada qizil belgi.
-5. **Yana → Turfirma paneli** — CRM.
+5. Ikkinchi oynada **/turfirma/** — SOS darhol ko'rinadi → «Ko'rdim, yordam yuborildi» → ziyoratchi telefonida «yordam yo'lda» xabari; turfirma guruhga xabar yuboradi.
 6. Telefonda «Bosh ekranga qo'shish» → internetni o'chirib, ilova ishlashini ko'rsatish.
 
 Ikki telefonda bir vaqtda ochib, ikkalasida joylashuvni ulashsangiz, bir-birini xaritada jonli ko'radi (server orqali).

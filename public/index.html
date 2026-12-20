@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ziyorat AI</title>
-<meta name="claude:search" content="Ziyorat AI — Haj va Umra ziyoratchilari uchun o'zbek tilidagi yordamchi veb-sayt va mobil ilova prototipi. Umra va Haj amallarini bosqichma-bosqich o'rganish, tavof va sa'y hisoblagichi, duolar, AI yordamchi, arabcha iboralar, ziyorat joylari, guruh va SOS, oila uchun kuzatuv va turfirmalar uchun CRM paneli bor. Zumrad yashil va oltin rangli, islomiy geometrik naqshli dizayn; kompyuterda veb-sayt, telefonda ilova ko'rinishida ochiladi.">
+<meta name="claude:search" content="Ziyorat AI — Haj va Umra ziyoratchilari uchun o'zbek tilidagi AI yordamchi veb-sayt va mobil ilova. Umra va Haj amallari yo'riqnomasi, GPS bilan tavof va sa'y hisoblagichi, guruh a'zolari xaritada, SOS, duolar, ovozli arabcha iboralar, namoz vaqtlari, mehmonxona yaqinidagi bozor va do'konlar bor. Zumrad va oltin rangli, islomiy naqshli dizayn; kompyuterda veb-sayt, telefonda ilova ko'rinishida.">
 <meta name="theme-color" content="#06392E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -124,6 +124,8 @@ section.v{display:none;padding-top:18px}#v-bosh{padding-top:0}section.v.on{displ
 <button class="btn" data-go="umra">Davom</button>
 </div>
 
+<div class="ttl"><h2>Namoz vaqtlari</h2><span class="mut" id="ptCity"></span></div>
+<div class="card" id="pt"></div>
 <div class="ttl"><h2>Tezkor</h2><a href="#yana" class="mut">Barcha bo'limlar</a></div>
 <div class="grid" id="tiles"></div>
 <button class="btn gh" data-go="yana" style="width:100%;margin-top:12px">Barcha bo'limlar</button>
@@ -174,7 +176,7 @@ section.v{display:none;padding-top:18px}#v-bosh{padding-top:0}section.v.on{displ
 <h1>Haj va Umra safaringizda ishonchli hamroh</h1>
 <p class="lead">Safardan oldin o'rganing, Makka va Madinada qadamma-qadam yo'l-yo'riq oling, guruhingiz va oilangiz bilan doim aloqada bo'ling — hammasi o'zbek tilida.</p>
 <div class="row"><button class="btn au" data-go="umra">Umrani o'rganishni boshlash</button><button class="btn gh" style="color:#F3EEDF;border-color:rgba(232,208,138,.5)" data-go="sozlama">Telefonga o'rnatish</button></div>
-<ul><li>Umra va Haj yo'riqnomasi</li><li>O'zbekcha AI yordamchi</li><li>Tavof va sa'y hisoblagichi</li><li>Guruh, SOS va oila kuzatuvi</li><li>Arabcha iboralar va tarjima</li><li>Turfirmalar uchun CRM</li></ul>
+<ul><li>Umra va Haj yo'riqnomasi</li><li>O'zbekcha AI yordamchi</li><li>Tavof va sa'y hisoblagichi</li><li>Guruh, SOS va oila kuzatuvi</li><li>Arabcha iboralar va tarjima</li><li>Mehmonxona yaqinidagi bozor va do'konlar</li></ul>
 </div>
 <div class="phone" aria-hidden="true"><div class="scr"><div class="ph">Ziyorat AI · Tavof</div><div class="pc"><div class="big2">5<span style="font-size:18px;color:var(--mut)"> / 7</span></div><div><b>Keyingi duo</b><br>Rukni Yamoniy va Hajarul asvad orasida: «Robbanaa aatinaa…»</div><div><b>Guruh № 12</b><br>Bomdoddan keyin 1-darvoza oldida yig'ilamiz</div><div><b>Mehmonxonam</b><br>Al Safwa Tower · 600 m · Yo'l ko'rsatish</div><div><b>Ziyorat AI</b><br>«Sa'y qayerdan boshlanadi?» — Safodan, 7 qatnov.</div><div style="background:var(--red);color:#fff;text-align:center;font-weight:700;border:0">SOS · Adashib qoldim</div></div></div></div>
 </div>
@@ -193,15 +195,6 @@ section.v{display:none;padding-top:18px}#v-bosh{padding-top:0}section.v.on{displ
 <div><h3>Safar</h3><p>Parvoz va mehmonxona kartasi, guruh xabarlari, transport va kunlik reja.</p></div>
 <div><h3>Umra va Haj</h3><p>Bosqichma-bosqich yo'riqnoma, hisoblagich, duolar, xarita va AI yordamchi.</p></div>
 <div><h3>Qaytish</h3><p>Oilaga kutib olish eslatmasi, duo omonatlari, tajriba va baho.</p></div>
-</div>
-</div>
-
-<div class="band2">
-<div class="in">
-<div><h2>Turfirmalar uchun CRM</h2><p>Guruhlar, safar jadvali, ziyoratchilarga push xabar, SOS murojaatlari va savdo voronkasi — bitta panelda.</p>
-<ul><li>Guruh va ziyoratchilar ro'yxati</li><li>Bir tugmada guruhga xabar</li><li>SOS va murojaatlarni boshqarish</li><li>Lidlar, paketlar va to'lovlar</li></ul>
-<button class="btn au" data-go="turfirma">Panelni ko'rish</button></div>
-<div class="kpi"><div><b>4</b>faol guruh</div><div><b>146</b>ziyoratchi</div><div><b>1</b>ochiq SOS</div><div><b>23</b>yangi lid</div></div>
 </div>
 </div>
 
@@ -287,6 +280,9 @@ section.v{display:none;padding-top:18px}#v-bosh{padding-top:0}section.v.on{displ
 
 <!-- DUOLAR -->
 <style>
+.play{width:48px;height:48px;border-radius:50%;border:0;background:var(--au);color:#2A2208;font-size:18px;cursor:pointer;flex:none;display:grid;place-items:center}
+.play.on{background:var(--em);color:#fff}
+.ph{display:flex;gap:12px;align-items:center}
 .dua .tr{font-style:italic;color:var(--mut);margin:4px 0}
 .dua .ar{text-align:right;margin:6px 0}
 .srch{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:10px 14px;font-size:16px;margin-bottom:12px}
@@ -311,13 +307,21 @@ section.v{display:none;padding-top:18px}#v-bosh{padding-top:0}section.v.on{displ
 <section class="v" id="v-xarita">
 <h1 style="font-size:30px">Joylar</h1>
 <p class="mut">Saqlangan manzillar oflayn ko'rinadi. Yo'l uchun xarita ilovasida ochiladi.</p>
-<div id="places" style="margin-top:12px"></div>
+<div class="ttl"><h2>Mehmonxona yaqinida</h2></div>
+<div class="card">
+<b id="hotelName">Mehmonxonam</b><div class="mut" id="hotelSub"></div><button class="btn gh" id="hotelHere" style="margin-top:8px">Turgan joyim — mehmonxonam</button>
+<div class="chips" id="nearCats" style="margin-top:10px"></div>
+<div id="nearList"></div>
+<p class="note" id="nearNote"></p>
+</div>
+<div class="ttl"><h2>Saqlangan manzillar</h2></div>
+<div id="places"></div>
 <div class="ttl"><h2>Ziyorat joylari</h2></div>
 <div class="seg" id="zSeg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-z="Makka" class="on">Makka</button><button data-z="Madina">Madina</button></div>
 <div id="zList"></div>
 <div class="card" style="background:var(--soft)"><b>Rasmiy xizmatlar</b><p class="mut" style="margin:6px 0 10px">Ruxsatnomalar, Ravzaga yozilish va rasmiy Umra xizmatlari Saudiya Arabistonining Nusuk platformasi orqali amalga oshiriladi.</p><a class="btn gh" style="text-decoration:none;display:inline-grid;place-items:center" href="https://www.nusuk.sa/" target="_blank" rel="noopener">Nusuk'ni ochish</a></div>
 <div class="ttl"><h2>Taksi uchun karta</h2></div>
-<div class="cardAr"><div class="ar">من فضلك خذني إلى هذا الفندق</div><div style="margin:6px 0 10px">Iltimos, meni shu mehmonxonaga olib boring</div><b style="font-size:20px">Hotel Al Safwa Tower</b><div>Ibrahim Al Khalil St, Makkah</div></div>
+<div class="cardAr"><div class="ar">من فضلك خذني إلى هذا الفندق</div><div style="margin:6px 0 10px">Iltimos, meni shu mehmonxonaga olib boring</div><b style="font-size:20px">Hotel Al Safwa Tower</b><div>Ibrahim Al Khalil St, Makkah</div><button class="btn au" data-say="من فضلك خذني إلى هذا الفندق" style="margin-top:10px">▶ Haydovchiga eshittirish</button></div>
 <p class="note">Mehmonxona va manzil — namuna. Haqiqiy ma'lumot turfirmadan avtomatik keladi.</p>
 </section>
 
@@ -429,31 +433,6 @@ section.v{display:none;padding-top:18px}#v-bosh{padding-top:0}section.v.on{displ
 <p class="note">Talablar o'zgarishi mumkin — har bir bandni rasmiy manbadan tekshiring.</p>
 </section>
 
-<!-- TURFIRMA CRM -->
-<style>
-.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.kpi div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
-.kpi b{display:block;font-family:Lora,serif;font-size:32px;color:var(--em)}
-:root[data-theme=dark] .kpi b{color:var(--au2)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .kpi b{color:var(--au2)}}
-.kpi .alarm b{color:var(--red)}
-.pipe .r{display:grid;grid-template-columns:110px minmax(0,1fr) 36px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
-.pipe .r i{display:block;height:14px;border-radius:99px;background:linear-gradient(90deg,var(--em),var(--au))}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:600}
-.scroll{overflow-x:auto}
-</style>
-<section class="v" id="v-turfirma">
-<h1 style="font-size:30px">Turfirma paneli</h1>
-<p class="mut">"Nur Safar" MChJ · operator ko'rinishi · namuna</p>
-<div class="kpi" style="margin-top:12px"><div><b>4</b>faol guruh</div><div><b>146</b>ziyoratchi</div><div class="alarm"><b>1</b>ochiq SOS</div><div><b>23</b>yangi lid</div></div>
-<div class="ttl"><h2>Guruhlar</h2><button class="btn au" id="sendAll">Xabar yuborish</button></div>
-<div class="card scroll"><table><thead><tr><th>Guruh</th><th>Sana</th><th>Odam</th><th>Rahbar</th></tr></thead><tbody id="grpT"></tbody></table></div>
-<div class="ttl"><h2>Savdo voronkasi</h2></div>
-<div class="card pipe" id="pipe"></div>
-<div class="ttl"><h2>Murojaatlar</h2></div>
-<div class="card" id="tickets"></div>
-</section>
-
 <!-- AI -->
 <style>
 .chat{display:flex;flex-direction:column;gap:10px;min-height:300px}
@@ -480,6 +459,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 <h1 style="font-size:30px">Tezkor yordam</h1>
 <p class="mut">Arabcha iboralar, valyuta va favqulodda raqamlar.</p>
 <div class="ttl"><h2>Arabcha iboralar</h2></div>
+<p class="mut" style="margin-top:-4px">▶ tugmasini bosing — telefon iborani arabcha o'qib beradi. Sekin rejim keksalar uchun qulay.</p>
+<div class="seg" id="phSeg" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
 <div id="phr"></div>
 <div class="ttl"><h2>Valyuta kalkulyatori</h2></div>
 <div class="card">
@@ -531,7 +512,7 @@ footer a:hover{color:var(--au2)}
 <div><b>Ziyorat AI</b><p>O'zbek ziyoratchilari uchun Haj va Umra yordamchisi. Prototip, 2026.</p></div>
 <div><h4>Ziyoratchiga</h4><a href="#umra">Umra va Haj</a><a href="#duolar">Duolar</a><a href="#hisob">Hisoblagich</a><a href="#ai">AI yordamchi</a></div>
 <div><h4>Safarda</h4><a href="#xarita">Joylar</a><a href="#guruh">Guruh va SOS</a><a href="#yordam">Tezkor yordam</a><a href="#oila">Oila va mahalla</a></div>
-<div><h4>Hamkorlarga</h4><a href="#turfirma">Turfirma paneli</a><a href="#oqish">O'qish markazi</a><a href="#sozlama">O'rnatish</a></div>
+<div><h4>Boshqa</h4><a href="#oqish">O'qish markazi</a><a href="#sozlama">O'rnatish</a><a href="turfirma/">Turfirmalar uchun panel →</a></div>
 </div></footer>
 
 <style>

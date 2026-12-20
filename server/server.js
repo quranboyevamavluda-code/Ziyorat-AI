@@ -34,6 +34,7 @@ ${KB.map(k => `## ${k.title} [${k.source}]\n${k.text}`).join('\n\n')}`;
 
 // Guruh joylashuvlari (xotirada; ishlab chiqarishda PostgreSQL bo'ladi)
 const groups = new Map();
+const msgs = new Map();
 const TTL = 10 * 60 * 1000;
 
 // Oddiy cheklov: IP bo'yicha daqiqasiga 20 ta AI so'rovi
@@ -88,11 +89,30 @@ async function groupApi(req, res, id, sub) {
   const now = Date.now();
   for (const [k, v] of g) if (now - v.ts > TTL) g.delete(k);
   if (req.method === 'GET' && !sub) return send(res, 200, { id, members: [...g.values()] });
+  if (sub === 'messages') {
+    const list = msgs.get(id) || []; msgs.set(id, list);
+    if (req.method === 'GET') return send(res, 200, { id, messages: list.slice(-50) });
+    if (req.method === 'POST') {
+      let d; try { d = await body(req); } catch { return send(res, 400, { error: 'Noto\'g\'ri so\'rov' }); }
+      const text = String(d.text || '').trim().slice(0, 1000);
+      if (!text) return send(res, 400, { error: 'Xabar bo\'sh' });
+      list.push({ id: now.toString(36), from: String(d.from || 'Turfirma').slice(0, 60), text, ts: now });
+      if (list.length > 200) list.splice(0, list.length - 200);
+      return send(res, 200, { ok: true });
+    }
+  }
+  if (sub === 'sos-clear' && req.method === 'POST') {
+    let d; try { d = await body(req); } catch { return send(res, 400, { error: 'Noto\'g\'ri so\'rov' }); }
+    const m = g.get(String(d.id || '')); if (m) { m.sos = false; m.ack = Date.now(); }
+    return send(res, 200, { ok: true });
+  }
   if (req.method === 'POST' && sub === 'location') {
     let d; try { d = await body(req); } catch { return send(res, 400, { error: 'Noto\'g\'ri so\'rov' }); }
     const lat = Number(d.lat), lon = Number(d.lon);
     if (!d.id || !isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return send(res, 400, { error: 'Joylashuv noto\'g\'ri' });
-    g.set(String(d.id).slice(0, 40), { id: String(d.id).slice(0, 40), name: String(d.name || 'Ziyoratchi').slice(0, 60), role: String(d.role || '').slice(0, 20), lat, lon, sos: !!d.sos, ts: now });
+    const key = String(d.id).slice(0, 40), old = g.get(key);
+    const ack = d.sos && old && old.ack ? old.ack : 0; // turfirma SOS ni ko'rgan bo'lsa, qayta yoqilmaydi
+    g.set(key, { id: key, name: String(d.name || 'Ziyoratchi').slice(0, 60), role: String(d.role || '').slice(0, 20), lat, lon, sos: !!d.sos && !ack, ack, ts: now });
     return send(res, 200, { ok: true });
   }
   send(res, 404, { error: 'Topilmadi' });
@@ -103,11 +123,12 @@ const server = http.createServer(async (req, res) => {
   const p = url.pathname;
   if (p === '/api/health') return send(res, 200, { ok: true, ai: !!API_KEY, model: MODEL });
   if (p === '/api/chat' && req.method === 'POST') return chat(req, res);
-  const gm = p.match(/^\/api\/groups\/([^/]+)(?:\/(location))?$/);
+  const gm = p.match(/^\/api\/groups\/([^/]+)(?:\/(location|messages|sos-clear))?$/);
   if (gm) return groupApi(req, res, gm[1], gm[2]);
   if (p.startsWith('/api/')) return send(res, 404, { error: 'Topilmadi' });
   // statik fayllar
-  const file = path.normalize(path.join(PUBLIC, p === '/' ? 'index.html' : decodeURIComponent(p)));
+  if (p === '/turfirma') { res.writeHead(301, { location: '/turfirma/' }); return res.end(); }
+  const file = path.normalize(path.join(PUBLIC, p.endsWith('/') ? decodeURIComponent(p) + 'index.html' : decodeURIComponent(p)));
   if (!file.startsWith(PUBLIC)) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err, buf) => {
     if (err) { res.writeHead(404); return res.end('Topilmadi'); }

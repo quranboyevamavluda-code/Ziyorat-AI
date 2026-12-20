@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ziyorat AI Turfirma</title>
+<meta name="claude:search" content="Ziyorat AI turfirma paneli — Haj va Umra guruhlarini boshqarish uchun alohida ilova. Operator guruh a'zolarini jonli xaritada ko'radi, SOS chaqiruvlarini qabul qiladi, guruhga xabar yuboradi va savdo voronkasini kuzatadi. Zumrad va oltin rangli dispetcherlik paneli.">
+<meta name="theme-color" content="#06392E">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--em:#0B5D4B;--em2:#06392E;--au:#C9A227;--au2:#E8D08A;--red:#C0392B;
+--bg:light-dark(#F5F1E6,#04241D);--card:light-dark(#fff,#0A3A30);--ink:light-dark(#1E2A26,#F3EEDF);--mut:light-dark(#5B6B65,#A9BDB4);--line:light-dark(#E7DEC4,#1C5446);--soft:light-dark(#F2EBD6,#0D4437)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Lora,Georgia,serif;margin:0;line-height:1.1}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--au);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--em2);color:#F3EEDF;border-bottom:2px solid var(--au);padding:12px max(3vw,16px);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header img{width:40px;height:40px;border-radius:10px}
+header b{font-family:Lora,serif;font-size:20px;color:var(--au2)}header small{display:block;opacity:.8}
+.aiw{background:var(--au);color:#06392E;border-radius:6px;padding:0 6px;font-family:Manrope;font-weight:800;font-size:.8em}
+header .sp{flex:1}
+.live{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px}
+.live::before{content:"";width:9px;height:9px;border-radius:50%;background:#2ECC71;box-shadow:0 0 0 3px rgba(46,204,113,.25)}
+.live.off::before{background:#E67E22;box-shadow:0 0 0 3px rgba(230,126,34,.25)}
+.wrap{max-width:1400px;margin:0 auto;padding:18px max(3vw,16px) 40px;display:grid;grid-template-columns:260px minmax(0,1fr) 380px;gap:16px;align-items:start}
+@media(max-width:1150px){.wrap{grid-template-columns:minmax(0,1fr) 340px}.side{grid-column:1/-1}}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:16px}
+.card h2{font-size:18px;margin-bottom:10px}
+.mut{color:var(--mut);font-size:13px}
+.btn{min-height:44px;border-radius:12px;border:0;padding:10px 16px;background:var(--em);color:#fff;font-weight:700;cursor:pointer}
+.btn.au{background:var(--au);color:#2A2208}.btn.gh{background:transparent;border:1px solid var(--line);color:var(--ink)}.btn.red{background:var(--red)}
+.grp{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px;margin-bottom:8px;cursor:pointer}
+.grp.on{border-color:var(--au);box-shadow:0 0 0 2px var(--au) inset}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+@media(max-width:560px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.kpi b{display:block;font:700 32px Lora,serif;color:var(--em)}
+.kpi .alarm{border-color:var(--red)}.kpi .alarm b{color:var(--red)}
+#map{height:420px;border-radius:16px;border:2px solid var(--au);background:#dfe8e3;z-index:1}
+.mk{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;color:#fff;font:700 12px Manrope;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.mk.sos{background:var(--red)!important;animation:p 1s infinite}@keyframes p{50%{box-shadow:0 0 0 10px rgba(192,57,43,.25)}}
+.sos{border:2px solid var(--red);background:color-mix(in srgb,var(--red) 8%,var(--card));border-radius:14px;padding:12px;margin-bottom:10px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:600}
+textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:10px;font-size:16px;resize:vertical}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chips button{border:1px solid var(--au);background:transparent;border-radius:99px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:13px}
+.msg{border-left:3px solid var(--au);padding:4px 0 4px 10px;margin:8px 0}
+.pipe .r{display:grid;grid-template-columns:120px minmax(0,1fr) 30px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.pipe i{display:block;height:12px;border-radius:99px;background:linear-gradient(90deg,var(--em),var(--au))}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--em2);color:#F3EEDF;border:1px solid var(--au);padding:10px 16px;border-radius:12px;z-index:30;display:none}
+.sw{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<img src="../icon.svg" alt="">
+<div><b>Ziyorat <span class="aiw">AI</span> · Turfirma</b><small>"Nur Safar" MChJ · operator paneli (demo)</small></div>
+<span class="sp"></span>
+<span class="live off" id="conn">Ulanmoqda…</span>
+<label class="sw"><input type="checkbox" id="demo"> Demo ziyoratchilar</label>
+<a class="btn gh" href="../" style="text-decoration:none;color:#F3EEDF;border-color:rgba(232,208,138,.5);display:inline-grid;place-items:center">Ziyoratchi ilovasi</a>
+</header>
+
+<div class="wrap">
+<aside class="side">
+<div class="card"><h2>Guruhlar</h2><div id="groups"></div></div>
+<div class="card pipe"><h2>Savdo voronkasi</h2><div id="pipe"></div><p class="mut">Namuna ma'lumot</p></div>
+</aside>
+
+<main>
+<div class="kpi"><div><b id="kOn">0</b>ulangan ziyoratchi</div><div class="alarm"><b id="kSos">0</b>ochiq SOS</div><div><b id="kFar">0</b>Haromdan 1 km+ uzoqda</div><div><b id="kMsg">0</b>yuborilgan xabar</div></div>
+<div class="card" style="padding:10px"><div id="map"></div><div class="row" style="margin-top:8px"><button class="btn gh" id="fit">Hammani ko'rsatish</button><span class="mut" id="mapNote"></span></div></div>
+<div class="card"><h2>Ziyoratchilar</h2><div class="scroll"><table><thead><tr><th>Ism</th><th>Holat</th><th>Ka'badan</th><th>Oxirgi signal</th></tr></thead><tbody id="tbl"></tbody></table></div></div>
+</main>
+
+<section>
+<div class="card"><h2>SOS chaqiruvlari</h2><div id="sosList"><p class="mut">Ochiq SOS yo'q</p></div></div>
+<div class="card"><h2>Guruhga xabar</h2>
+<div class="chips" id="tpl"></div>
+<form id="mf"><textarea id="mtext" placeholder="Masalan: Bomdoddan keyin 1-darvoza oldida yig'ilamiz" aria-label="Xabar matni"></textarea>
+<div class="row" style="margin-top:8px;justify-content:space-between"><span class="mut" id="mTo"></span><button class="btn au">Yuborish</button></div></form>
+<div id="hist"></div></div>
+</section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="../vendor/leaflet/leaflet.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',3000)};
+const api=async(p,o)=>{const r=await fetch(p,Object.assign({headers:{'content-type':'application/json'}},o||{}));if(!r.ok)throw new Error(r.status);return r.json()};
+const KAABA=[21.422487,39.826206];
+const xy=(a,b)=>[(b[1]-a[1])*111320*Math.cos(a[0]*Math.PI/180),(b[0]-a[0])*110574];
+const dist=(a,b)=>Math.hypot(...xy(a,b));
+const fmtD=m=>m<1000?Math.round(m)+' m':(m/1000).toFixed(1).replace('.',',')+' km';
+const ago=ts=>{const s=Math.round((Date.now()-ts)/1000);return s<45?'hozir':s<3600?Math.round(s/60)+' daq oldin':Math.round(s/3600)+' soat oldin'};
+const ini=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const COLORS=['#0B5D4B','#8E44AD','#2C7BE5','#D35400','#16A085','#7F8C8D','#B8901E'];
+const GROUPS=[{id:'12',name:'Guruh № 12',sub:'Umra · 15–24 fev · J. Karimov'},{id:'13',name:'Guruh № 13',sub:'Umra · 1–10 mar · A. Yusupov'}];
+let gid='12',members=[],online=false,sent=0,demo=[],shown=new Set();
+$('#groups').innerHTML=GROUPS.map(g=>`<button class="grp" data-g="${g.id}"><b>${g.name}</b><div class="mut">${g.sub}</div></button>`).join('');
+$('#pipe').innerHTML=[['Yangi murojaat',23],['Maslahat',14],['Hujjatlar',9],["To'lov",6],['Safarga tayyor',4]].map(([n,v])=>`<div class="r"><span>${n}</span><i style="width:${v/23*100}%"></i><b>${v}</b></div>`).join('');
+const TPL=['Bomdoddan keyin 1-darvoza oldida yig\'ilamiz','Avtobus 30 daqiqadan keyin jo\'naydi','Bugun soat 14:00 da Madinaga jo\'naymiz','Iltimos, joylashuvni ulashishni yoqib qo\'ying'];
+$('#tpl').innerHTML=TPL.map(t=>`<button type="button">${t}</button>`).join('');
+$('#tpl').addEventListener('click',e=>{if(e.target.matches('button'))$('#mtext').value=e.target.textContent});
+let map=null,layer=null;
+if(window.L){map=L.map('map').setView(KAABA,16);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+ L.circle(KAABA,{radius:190,color:'#C9A227',weight:2,dashArray:'6 6',fillOpacity:.05}).addTo(map);
+ L.marker(KAABA,{icon:L.divIcon({className:'',iconSize:[20,20],iconAnchor:[10,10],html:'<div style="width:20px;height:20px;background:#141414;border:3px solid #E3B341;border-radius:3px"></div>'})}).bindTooltip("Ka'ba").addTo(map);layer=L.layerGroup().addTo(map)}
+function seedDemo(){const n=['Anvar Toshev','Mavluda Qodirova','Shuhrat Aliyev','Gulnora Saidova','Bahrom Ergashev','Dilnoza Karimova'];demo=n.map((x,i)=>{const a=i*1.1,r=40+i*45;return{id:'d'+i,name:x,lat:KAABA[0]+Math.sin(a)*r/110574,lon:KAABA[1]+Math.cos(a)*r/104000,ts:Date.now()-i*40e3,sos:i===2,demo:1}})}
+function all(){return members.concat($('#demo').checked?demo:[])}
+function draw(){const list=all().map((m,i)=>Object.assign({c:COLORS[i%COLORS.length],d:dist(KAABA,[m.lat,m.lon])},m)).sort((a,b)=>b.sos-a.sos||a.d-b.d);
+ $('#kOn').textContent=list.length;$('#kSos').textContent=list.filter(m=>m.sos).length;$('#kFar').textContent=list.filter(m=>m.d>1000).length;$('#kMsg').textContent=sent;
+ $$('.grp').forEach(b=>b.classList.toggle('on',b.dataset.g===gid));$('#mTo').textContent=GROUPS.find(g=>g.id===gid).name+' a\'zolariga';
+ $('#tbl').innerHTML=list.length?list.map(m=>`<tr><td><b>${esc(m.name)}</b>${m.demo?' <span class="mut">demo</span>':''}</td><td>${m.sos?'<b style="color:var(--red)">SOS</b>':m.ack?'Yordam yuborildi':'Yaxshi'}</td><td>${fmtD(m.d)}</td><td>${ago(m.ts)}</td></tr>`).join(''):'<tr><td colspan="4" class="mut">Hozircha joylashuvini ulashgan ziyoratchi yo\'q. Ziyoratchi ilovasida «Guruhim → Joylashuvimni ulashish» ni yoqing yoki «Demo ziyoratchilar» ni belgilang.</td></tr>';
+ const sos=list.filter(m=>m.sos);
+ $('#sosList').innerHTML=sos.length?sos.map(m=>`<div class="sos"><b>${esc(m.name)}</b> — «Adashib qoldim»<div class="mut">${fmtD(m.d)} Ka'badan · ${ago(m.ts)}</div><div class="row" style="margin-top:8px"><button class="btn gh" data-fly="${esc(m.id)}">Xaritada</button><a class="btn gh" style="text-decoration:none;display:inline-grid;place-items:center" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lon}&travelmode=walking">Yo'l</a><button class="btn red" data-ack="${esc(m.id)}">Ko'rdim, yordam yuborildi</button></div></div>`).join(''):'<p class="mut">Ochiq SOS yo\'q</p>';
+ sos.forEach(m=>{if(!shown.has(m.id)){shown.add(m.id);toast('SOS: '+m.name);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}});
+ if(layer){layer.clearLayers();list.forEach(m=>L.marker([m.lat,m.lon],{zIndexOffset:m.sos?1000:0,icon:L.divIcon({className:'',iconSize:[32,32],iconAnchor:[16,16],html:`<div class="mk ${m.sos?'sos':''}" style="background:${m.c}">${esc(ini(m.name))}</div>`})}).bindTooltip(`${esc(m.name)} · ${ago(m.ts)}`).addTo(layer)._mid=m.id)}
+ $('#conn').textContent=online?'Server · jonli':'Server ulanmagan';$('#conn').classList.toggle('off',!online);
+ $('#mapNote').textContent=window.L?'':'Xarita kutubxonasi yuklanmadi'}
+async function load(){try{const j=await api('/api/groups/'+gid);members=j.members||[];online=true}catch(e){online=false;members=[]}draw()}
+async function loadMsgs(){try{const j=await api('/api/groups/'+gid+'/messages');$('#hist').innerHTML=(j.messages||[]).slice().reverse().slice(0,8).map(m=>`<div class="msg"><b>${esc(m.from)}</b> <span class="mut">${new Date(m.ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</span><div>${esc(m.text)}</div></div>`).join('')}catch(e){}}
+function fit(){const p=all().map(m=>[m.lat,m.lon]);if(map&&p.length)map.fitBounds(p.concat([KAABA]),{padding:[30,30],maxZoom:18})}
+$('#groups').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){gid=b.dataset.g;shown.clear();load().then(fit);loadMsgs()}});
+$('#fit').onclick=fit;
+$('#demo').onchange=()=>{if(!demo.length)seedDemo();draw();fit()};
+document.addEventListener('click',async e=>{const f=e.target.closest('[data-fly]');if(f){const m=all().find(x=>x.id===f.dataset.fly);if(m&&map){map.flyTo([m.lat,m.lon],18);$('#map').scrollIntoView({behavior:'smooth',block:'center'})}}
+ const a=e.target.closest('[data-ack]');if(a){const id=a.dataset.ack,d=demo.find(x=>x.id===id);if(d){d.sos=false;d.ack=1;draw();toast('Belgilandi');return}
+  try{await api('/api/groups/'+gid+'/sos-clear',{method:'POST',body:JSON.stringify({id})});toast('Ziyoratchiga «yordam yo\'lda» xabari ketdi');await api('/api/groups/'+gid+'/messages',{method:'POST',body:JSON.stringify({from:'Turfirma',text:'SOS qabul qilindi, rahbaringiz yo\'lda. Turgan joyingizda kuting.'})});sent++;load();loadMsgs()}catch(x){toast('Server bilan aloqa yo\'q')}}});
+$('#mf').addEventListener('submit',async e=>{e.preventDefault();const t=$('#mtext').value.trim();if(!t)return;
+ try{await api('/api/groups/'+gid+'/messages',{method:'POST',body:JSON.stringify({from:'Turfirma (Nur Safar)',text:t})});sent++;$('#mtext').value='';toast('Xabar guruhga yuborildi');loadMsgs();draw()}catch(x){toast('Server bilan aloqa yo\'q — xabar yuborilmadi')}});
+load().then(fit);loadMsgs();setInterval(()=>{load();loadMsgs()},4000);
+}
+</script>
+</body>
+</html>
