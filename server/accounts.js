@@ -4,6 +4,7 @@ const path = require('path');
 const { db, save, newId, DIR } = require('./store');
 const AVA = path.join(DIR, 'avatars');
 const tg = require('./telegram');
+const clientIp = require('./ip');
 
 const ROLES = { ziyoratchi: 'Ziyoratchi', oila: 'Oila a\'zosi', turfirma: 'Turfirma operatori' };
 const AGENCY_CODE = process.env.AGENCY_CODE || 'NUR-SAFAR-2026';
@@ -179,7 +180,7 @@ async function handle(req, res, p, url, { send, body }) {
   const need = role => { if (!me || (role && me.role !== role)) { send(res, 401, { error: 'Avval kiring' }); return false; } return true; };
 
   if (p === '/api/auth/start' && req.method === 'POST') {
-    if (limited(req.socket.remoteAddress, 10)) return send(res, 429, { error: 'Juda ko\'p urinish, bir daqiqadan keyin' });
+    if (limited(clientIp(req), 10)) return send(res, 429, { error: 'Juda ko\'p urinish, bir daqiqadan keyin' });
     const d = await json(); if (!d) return;
     const role = String(d.role || ''), name = String(d.name || '').trim().slice(0, 60);
     if (!ROLES[role]) return send(res, 400, { error: 'Rol noto\'g\'ri' });

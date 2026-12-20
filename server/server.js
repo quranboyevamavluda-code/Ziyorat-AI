@@ -19,6 +19,7 @@ const MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
 const API_VERSION = process.env.ANTHROPIC_VERSION || '2026-10-21';
 const PUBLIC = path.join(__dirname, '..', 'public');
 const accounts = require('./accounts');
+const clientIp = require('./ip');
 const { near } = require('./near');
 const rtc = require('./rtc');
 rtc.setPhotoUrl(accounts.photoUrl);
@@ -65,7 +66,7 @@ function body(req, max = 1e5) {
 
 async function chat(req, res) {
   if (!API_KEY) return send(res, 503, { error: 'ANTHROPIC_API_KEY sozlanmagan' });
-  const ip = req.socket.remoteAddress;
+  const ip = clientIp(req);
   if (limited(ip)) return send(res, 429, { error: 'Juda ko\'p so\'rov, birozdan keyin urinib ko\'ring' });
   let data;
   try { data = await body(req); } catch { return send(res, 400, { error: 'Noto\'g\'ri so\'rov' }); }
@@ -98,7 +99,7 @@ Qoidalar:
 
 async function vision(req, res) {
   if (!API_KEY) return send(res, 503, { error: 'ANTHROPIC_API_KEY sozlanmagan' });
-  if (limited(req.socket.remoteAddress)) return send(res, 429, { error: 'Juda ko\'p so\'rov' });
+  if (limited(clientIp(req))) return send(res, 429, { error: 'Juda ko\'p so\'rov' });
   let d;
   try { d = await body(req, 7e6); } catch { return send(res, 400, { error: 'Rasm juda katta yoki noto\'g\'ri' }); }
   const mime = ['image/jpeg', 'image/png', 'image/webp'].includes(d.mime) ? d.mime : 'image/jpeg';
