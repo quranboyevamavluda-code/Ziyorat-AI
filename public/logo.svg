@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 640"><defs><linearGradient id="zg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0C64E"/><stop offset="1" stop-color="#D9A12A"/></linearGradient></defs><rect width="512" height="640" fill="#FBF7EC"/><circle cx="256" cy="232" r="176" fill="url(#zg)"/>
+<path d="M352 92l9 23 23 9-23 9-9 23-9-23-23-9 23-9z" fill="#0B5D4B"/>
+<path d="M398 150l5 12 12 5-12 5-5 12-5-12-12-5 12-5z" fill="#0B5D4B"/>
+<path d="M306 70l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="#0B5D4B"/>
+<g stroke="#0B5D4B" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"><path d="M352 156v34h-28"/><path d="M384 196h-20v26"/></g>
+<circle cx="324" cy="190" r="7" fill="#0B5D4B"/><circle cx="364" cy="222" r="7" fill="#0B5D4B"/>
+<path d="M118 214l138-36v200h-14c-10 0-14 14-26 14s-16-14-28-14-16 14-28 14-16-14-28-14h-14z" fill="#2E2E2E"/>
+<path d="M256 178l138 36v164h-14c-12 0-16 14-28 14s-16-14-28-14-16 14-28 14-16-14-28-14h-12z" fill="#121212"/>
+<path d="M118 238l138-34v26l-138 32z" fill="#E3B341"/><path d="M256 204l138 34v24l-138-32z" fill="#C99A24"/>
+<g fill="#121212"><path d="M152 241l9-12 9 12-9 12z"/><path d="M204 229l9-12 9 12-9 12z"/><path d="M290 229l9-12 9 12-9 12z"/><path d="M342 241l9-12 9 12-9 12z"/></g>
+
+<text x="36" y="522" text-anchor="start" font-family="Montserrat, Manrope, Arial, sans-serif" font-weight="800" font-size="58" letter-spacing="3" fill="#0B5D4B">ZIYORAT</text>
+<rect x="370" y="458" width="112" height="80" rx="18" fill="#0B5D4B"/><text x="426" y="522" text-anchor="middle" font-family="Montserrat, Manrope, Arial, sans-serif" font-weight="800" font-size="62" fill="#F0C64E">AI</text>
+<text x="256" y="584" text-anchor="middle" font-family="Montserrat, Manrope, Arial, sans-serif" font-weight="700" font-size="24" letter-spacing="5" fill="#C9A227">HAJ VA UMRA YORDAMCHISI</text></svg>

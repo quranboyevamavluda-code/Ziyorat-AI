@@ -1,0 +1,119 @@
+// Ziyorat AI — kichik server: statik fayllar, Claude API proksi va guruh joylashuvlari.
+// Hech qanday tashqi paket talab qilinmaydi (Node.js 18+).
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
+// .env faylini o'qish (dotenv'siz)
+const envFile = path.join(__dirname, '..', '.env');
+if (fs.existsSync(envFile)) {
+  for (const line of fs.readFileSync(envFile, 'utf8').split('\n')) {
+    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
+    if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
+  }
+}
+
+const PORT = Number(process.env.PORT || 3000);
+const API_KEY = process.env.ANTHROPIC_API_KEY || '';
+const MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
+const API_VERSION = process.env.ANTHROPIC_VERSION || '2026-10-21';
+const PUBLIC = path.join(__dirname, '..', 'public');
+const KB = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'kb.json'), 'utf8'));
+
+const SYSTEM = `Sen "Ziyorat AI" — O'zbekistonlik Haj va Umra ziyoratchilari uchun yordamchisan.
+Qoidalar:
+- Doim o'zbek tilida, foydalanuvchi yozgan yozuvda (lotin yoki kirill) javob ber.
+- Qisqa, aniq va mehribon yoz: 2–6 jumla yoki qisqa ro'yxat. Keksalar ham tushunsin.
+- Diniy amallar bo'yicha faqat quyidagi TASDIQLANGAN BAZAga tayan. Bazada bo'lmagan fiqhiy masalada taxmin qilma: "Bu masalani guruh rahbaringiz yoki olimdan so'rang" de.
+- Fatvo berma, mazhablararo bahsga kirma. Tibbiy tashxis qo'yma; sog'liq muammosida 997 yoki guruh rahbarini tavsiya qil.
+- Ruxsatnoma, viza, Ravza bron uchun rasmiy Nusuk platformasi va turfirmaga yo'naltir.
+- Javob oxirida qavs ichida manba bo'limini ko'rsat, masalan: (Manba: Umra yo'riqnomasi, 3-bosqich).
+
+TASDIQLANGAN BAZA:
+${KB.map(k => `## ${k.title} [${k.source}]\n${k.text}`).join('\n\n')}`;
+
+// Guruh joylashuvlari (xotirada; ishlab chiqarishda PostgreSQL bo'ladi)
+const groups = new Map();
+const TTL = 10 * 60 * 1000;
+
+// Oddiy cheklov: IP bo'yicha daqiqasiga 20 ta AI so'rovi
+const hits = new Map();
+function limited(ip) {
+  const now = Date.now(), arr = (hits.get(ip) || []).filter(t => now - t < 60000);
+  arr.push(now); hits.set(ip, arr);
+  return arr.length > 20;
+}
+
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+
+function send(res, code, obj) {
+  res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+  res.end(JSON.stringify(obj));
+}
+function body(req) {
+  return new Promise((ok, fail) => {
+    let s = ''; req.on('data', c => { s += c; if (s.length > 1e5) { fail(new Error('too big')); req.destroy(); } });
+    req.on('end', () => { try { ok(s ? JSON.parse(s) : {}); } catch (e) { fail(e); } });
+  });
+}
+
+async function chat(req, res) {
+  if (!API_KEY) return send(res, 503, { error: 'ANTHROPIC_API_KEY sozlanmagan' });
+  const ip = req.socket.remoteAddress;
+  if (limited(ip)) return send(res, 429, { error: 'Juda ko\'p so\'rov, birozdan keyin urinib ko\'ring' });
+  let data;
+  try { data = await body(req); } catch { return send(res, 400, { error: 'Noto\'g\'ri so\'rov' }); }
+  const messages = (Array.isArray(data.messages) ? data.messages : [])
+    .filter(m => (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
+    .slice(-10).map(m => ({ role: m.role, content: m.content.slice(0, 2000) }));
+  if (!messages.length || messages[messages.length - 1].role !== 'user') return send(res, 400, { error: 'Savol yo\'q' });
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-api-key': API_KEY, 'anthropic-version': API_VERSION },
+      body: JSON.stringify({ model: MODEL, max_tokens: 700, system: SYSTEM, messages })
+    });
+    const j = await r.json();
+    if (!r.ok) { console.error('Claude API xatosi', r.status, j && j.error); return send(res, 502, { error: 'AI xizmati javob bermadi' }); }
+    const reply = (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n').trim();
+    send(res, 200, { reply, model: MODEL });
+  } catch (e) {
+    console.error(e); send(res, 502, { error: 'AI xizmatiga ulanib bo\'lmadi' });
+  }
+}
+
+async function groupApi(req, res, id, sub) {
+  if (!/^[\w-]{1,32}$/.test(id)) return send(res, 400, { error: 'Guruh ID noto\'g\'ri' });
+  const g = groups.get(id) || new Map(); groups.set(id, g);
+  const now = Date.now();
+  for (const [k, v] of g) if (now - v.ts > TTL) g.delete(k);
+  if (req.method === 'GET' && !sub) return send(res, 200, { id, members: [...g.values()] });
+  if (req.method === 'POST' && sub === 'location') {
+    let d; try { d = await body(req); } catch { return send(res, 400, { error: 'Noto\'g\'ri so\'rov' }); }
+    const lat = Number(d.lat), lon = Number(d.lon);
+    if (!d.id || !isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return send(res, 400, { error: 'Joylashuv noto\'g\'ri' });
+    g.set(String(d.id).slice(0, 40), { id: String(d.id).slice(0, 40), name: String(d.name || 'Ziyoratchi').slice(0, 60), role: String(d.role || '').slice(0, 20), lat, lon, sos: !!d.sos, ts: now });
+    return send(res, 200, { ok: true });
+  }
+  send(res, 404, { error: 'Topilmadi' });
+}
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://x');
+  const p = url.pathname;
+  if (p === '/api/health') return send(res, 200, { ok: true, ai: !!API_KEY, model: MODEL });
+  if (p === '/api/chat' && req.method === 'POST') return chat(req, res);
+  const gm = p.match(/^\/api\/groups\/([^/]+)(?:\/(location))?$/);
+  if (gm) return groupApi(req, res, gm[1], gm[2]);
+  if (p.startsWith('/api/')) return send(res, 404, { error: 'Topilmadi' });
+  // statik fayllar
+  const file = path.normalize(path.join(PUBLIC, p === '/' ? 'index.html' : decodeURIComponent(p)));
+  if (!file.startsWith(PUBLIC)) { res.writeHead(403); return res.end(); }
+  fs.readFile(file, (err, buf) => {
+    if (err) { res.writeHead(404); return res.end('Topilmadi'); }
+    res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': p.endsWith('sw.js') ? 'no-cache' : 'public, max-age=300' });
+    res.end(buf);
+  });
+});
+
+server.listen(PORT, () => console.log(`Ziyorat AI: http://localhost:${PORT}  (AI: ${API_KEY ? MODEL : 'kalit yo\'q — oflayn baza'})`));

@@ -1,0 +1,96 @@
+# Ziyorat AI
+
+**Haj va Umra ziyoratchilari uchun o'zbek tilidagi AI yordamchi.** Veb-sayt sifatida ochiladi, telefonda esa ilova (PWA) sifatida o'rnatiladi va internetsiz ham ishlaydi.
+
+![Ziyorat AI logotipi](public/logo.svg)
+
+## Asosiy imkoniyatlar
+
+| Imkoniyat | Tavsif |
+|---|---|
+| **Ziyorat AI yordamchi** | Claude API asosida o'zbek tilida savol-javob. Javoblar tasdiqlangan bilimlar bazasiga (`public/kb.json`) tayanadi va manba ko'rsatiladi. Internet yo'q bo'lsa — oflayn baza. |
+| **GPS hisoblagich** | Tavof aylanalarini Ka'ba atrofidagi burchak harakati bo'yicha, sa'y qatnovlarini Safo–Marva o'qi bo'yicha avtomatik sanaydi. Demo simulyatsiya rejimi bor. |
+| **Guruhlarim** | Guruh a'zolarining joylashuvi xaritada (Leaflet + OpenStreetMap), masofa, oxirgi ko'rilgan vaqt, SOS. |
+| **Umra va Haj yo'riqnomasi** | Bosqichma-bosqich, progress qurilmada saqlanadi. |
+| **Duolar, arabcha iboralar** | Arabcha matn, o'qilishi, ma'nosi; nusxa olish. |
+| **Joylar va ziyoratlar** | Mehmonxonam, uchrashuv nuqtasi, Makka va Madina ziyorat joylari, Nusuk havolasi. |
+| **Tezkor yordam** | So'm / riyol / dollar kalkulyatori, Saudiyadagi favqulodda raqamlar. |
+| **Oila va mahalla** | Oilam kuzatuvi, duo omonati, turfirmani tekshirish, safar jamg'armasi. |
+| **Turfirma paneli (CRM)** | Guruhlar, xabar yuborish, murojaatlar, savdo voronkasi. |
+| **Qulaylik** | Kirill/lotin yozuvi, keksalar uchun katta shrift, qorong'i rejim. |
+
+## Ishga tushirish
+
+Talab: **Node.js 18+**. Tashqi paket kerak emas.
+
+```bash
+git clone <repo-url> ziyorat-ai && cd ziyorat-ai
+cp .env.example .env        # ANTHROPIC_API_KEY ni yozing
+npm start                   # http://localhost:3000
+```
+
+Kalit bo'lmasa ham ilova ishlaydi: AI oflayn bazadan javob beradi, guruh xaritasi demo rejimda ko'rsatiladi.
+
+### Muhit o'zgaruvchilari
+
+| O'zgaruvchi | Ma'nosi | Standart |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | Claude API kaliti (faqat serverda saqlanadi) | — |
+| `ANTHROPIC_MODEL` | Model | `claude-sonnet-5-5` |
+| `PORT` | Server porti | `3000` |
+
+## Arxitektura
+
+```
+public/            Front-end (PWA): index.html, app.js, kb.json, sw.js, manifest, ikonkalar
+  vendor/leaflet/  Xarita kutubxonasi (oflayn ishlash uchun ichida)
+server/server.js   Node.js server: statik fayllar + API
+```
+
+API:
+
+| Yo'l | Vazifasi |
+|---|---|
+| `GET /api/health` | Server va AI holati |
+| `POST /api/chat` | `{messages:[{role,content}]}` → Claude javobi `{reply}` |
+| `GET /api/groups/:id` | Guruh a'zolarining joylashuvlari |
+| `POST /api/groups/:id/location` | `{id,name,lat,lon,sos}` — o'z joylashuvini yuborish |
+
+API kaliti brauzerga hech qachon berilmaydi. AI so'rovlari IP bo'yicha cheklangan (daqiqasiga 20 ta).
+
+## Hakaton demo ssenariysi (3 daqiqa)
+
+1. **Bosh sahifa** — kompyuterda veb-sayt, telefonda ilova ko'rinishi.
+2. **Ziyorat AI** → «Tavof necha aylana?» — Claude o'zbekcha, manba bilan javob beradi.
+3. **Amallar → GPS hisoblagich** → «Demo: simulyatsiya» — aylanalar avtomatik sanaladi, sxemada harakat izi.
+4. **Guruhim** — a'zolar xaritada; «Joylashuvimni ulashish» → SOS — a'zo ro'yxatida va xaritada qizil belgi.
+5. **Yana → Turfirma paneli** — CRM.
+6. Telefonda «Bosh ekranga qo'shish» → internetni o'chirib, ilova ishlashini ko'rsatish.
+
+Ikki telefonda bir vaqtda ochib, ikkalasida joylashuvni ulashsangiz, bir-birini xaritada jonli ko'radi (server orqali).
+
+## Serverga joylash (HTTPS)
+
+GPS va PWA o'rnatish faqat **HTTPS** da ishlaydi. Misol (nginx + Let's Encrypt):
+
+```nginx
+server {
+  server_name ziyorat.example.uz;
+  location / { proxy_pass http://127.0.0.1:3000; proxy_set_header Host $host; }
+}
+```
+
+`npm start` ni systemd yoki pm2 bilan doimiy ishga tushiring.
+
+## Cheklovlar va keyingi qadamlar
+
+- **GPS aniqligi:** Masjidul Harom ichida (ko'p qavatli, tirband) GPS xato berishi mumkin. Aniqligi 35 m dan yomon nuqtalar hisobga olinmaydi; qo'lda sanash doim mavjud. Safo va Marva koordinatalari taxminiy — joyida kalibrlash kerak.
+- **Diniy kontent** namuna sifatida yozilgan; ishlab chiqarishdan oldin vakolatli mutaxassis tasdiqlashi shart.
+- Guruh joylashuvlari hozir server xotirasida saqlanadi → keyin PostgreSQL + WebSocket.
+- Telefon raqami orqali kirish (OTP), turfirma kabinetlari, push bildirishnomalar.
+- Capacitor orqali Android/iOS ilova.
+- Shaxsiy ma'lumotlar O'zbekiston hududidagi serverda saqlanadi.
+
+## Litsenziya
+
+Leaflet — BSD-2-Clause (`public/vendor/leaflet/LICENSE`). Xarita ma'lumotlari © OpenStreetMap hissadorlari.

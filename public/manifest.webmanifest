@@ -1,0 +1,35 @@
+{
+  "name": "Ziyorat AI — Haj va Umra yordamchisi",
+  "short_name": "Ziyorat AI",
+  "description": "Haj va Umra ziyoratchilari uchun o'zbek tilidagi yordamchi",
+  "lang": "uz",
+  "start_url": "./#bosh",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#06392E",
+  "theme_color": "#06392E",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

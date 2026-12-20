@@ -1,0 +1,12 @@
+{
+  "name": "ziyorat-ai",
+  "version": "0.2.0",
+  "description": "Ziyorat AI — Haj va Umra ziyoratchilari uchun AI yordamchi (veb-sayt + PWA)",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js"
+  },
+  "engines": { "node": ">=18" },
+  "private": true
+}

@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ziyorat AI</title>
+<meta name="claude:search" content="Ziyorat AI — Haj va Umra ziyoratchilari uchun o'zbek tilidagi yordamchi veb-sayt va mobil ilova prototipi. Umra va Haj amallarini bosqichma-bosqich o'rganish, tavof va sa'y hisoblagichi, duolar, AI yordamchi, arabcha iboralar, ziyorat joylari, guruh va SOS, oila uchun kuzatuv va turfirmalar uchun CRM paneli bor. Zumrad yashil va oltin rangli, islomiy geometrik naqshli dizayn; kompyuterda veb-sayt, telefonda ilova ko'rinishida ochiladi.">
+<meta name="theme-color" content="#06392E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ziyorat AI">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Lora:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--em:#0B5D4B;--em2:#06392E;--au:#C9A227;--au2:#E8D08A;
+--bg:light-dark(#FBF7EC,#04241D);--card:light-dark(#FFFFFF,#0A3A30);--ink:light-dark(#1E2A26,#F3EEDF);--mut:light-dark(#5B6B65,#A9BDB4);--line:light-dark(#E7DEC4,#1C5446);--soft:light-dark(#F2EBD6,#0D4437);--red:#C0392B;
+--fs:16px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+body.big{--fs:20px}
+h1,h2,h3{font-family:Lora,Georgia,serif;line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit}
+.ar{font-family:Amiri,serif;direction:rtl;font-size:1.6em;line-height:1.9}
+.pat{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23C9A227' stroke-width='1.2' opacity='.55'%3E%3Cpath d='M32 6l7 12 13-5-5 13 12 6-12 6 5 13-13-5-7 12-7-12-13 5 5-13-12-6 12-6-5-13 13 5z'/%3E%3Cpath d='M0 0l10 10M64 0L54 10M0 64l10-10M64 64L54 54'/%3E%3C/g%3E%3C/svg%3E")}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:focus-visible{outline:3px solid var(--au);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<style>
+.app{max-width:560px;margin:0 auto;min-height:100%;padding-bottom:calc(86px + env(safe-area-inset-bottom,0px));position:relative}
+.top{background:var(--em2);color:#F3EEDF;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5;border-bottom:2px solid var(--au)}
+.top .logo{width:38px;height:38px;flex:none;border-radius:10px}
+.aiw{background:var(--au);color:#06392E;border-radius:6px;padding:0 6px;font-family:Manrope,sans-serif;font-weight:800;font-size:.8em;vertical-align:2px}
+.top .back{flex:none}.top .back[hidden]{display:none}
+.top b{font-family:Lora,serif;font-size:20px;letter-spacing:.04em;color:var(--au2)}
+.top small{display:block;font-size:13px;opacity:.8}
+.top .sp{flex:1}
+.ib{width:44px;height:44px;border-radius:12px;border:1px solid rgba(232,208,138,.4);background:transparent;color:var(--au2);display:grid;place-items:center;cursor:pointer}
+main{padding:0 16px}
+section.v{display:none;padding-top:18px}#v-bosh{padding-top:0}section.v.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.ttl{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:22px 0 10px}
+.ttl h2{font-size:22px}
+.mut{color:var(--mut);font-size:14px}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--soft);color:var(--mut)}
+.btn{min-height:44px;border-radius:12px;border:0;padding:10px 16px;background:var(--em);color:#fff;font-weight:600;cursor:pointer}
+.btn.au{background:var(--au);color:#2A2208}
+.btn.gh{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.note{font-size:13px;color:var(--mut);margin:6px 0 0}
+</style>
+<div class="app">
+<header class="top">
+<button class="ib back" id="back" aria-label="Orqaga" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+<img class="logo" src="icon.svg" alt="" width="38" height="38">
+<div class="brand"><b>Ziyorat <span class="aiw">AI</span></b><small id="hdrSub">Haj va Umra yordamchisi</small></div>
+<nav class="dn" id="dnav" aria-label="Sayt menyusi"></nav>
+<span class="sp"></span>
+<button class="ib" id="btnInstall" title="Telefonga o'rnatish" aria-label="Telefonga o'rnatish"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 21h14"/></svg></button>
+<button class="ib" data-go="sozlama" title="Sozlamalar" aria-label="Sozlamalar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
+</header>
+<main>
+
+<!-- BOSH -->
+<style>
+.hero{margin:0 -16px;background:linear-gradient(180deg,#06392E,#0B5D4B 70%,#0E6B57);color:#F3EEDF;position:relative;overflow:hidden;padding:20px 16px 18px}
+.hero .pat{position:absolute;inset:0;opacity:.35}
+.hero svg.sc{display:block;width:100%;height:auto;max-height:240px;position:relative}
+.hero h1{font-size:clamp(28px,7vw,38px);position:relative;color:#fff}
+.hero p{position:relative;margin:6px 0 0;color:#D8E6DF}
+.trip{position:relative;margin-top:14px;background:rgba(4,36,29,.6);border:1px solid rgba(232,208,138,.45);border-radius:16px;padding:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.trip div{font-size:13px;color:#BFD3CA}.trip b{display:block;font-size:16px;color:var(--au2);font-weight:600}
+.next{display:flex;gap:12px;align-items:center}
+.next .ring{width:58px;height:58px;flex:none}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 6px;text-align:center;font-size:13px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:92px;justify-content:center}
+.tile i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--em)}
+:root[data-theme=dark] .tile i{color:var(--au2)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tile i{color:var(--au2)}}
+.tile.sos i{background:var(--red);color:#fff}
+@media(max-width:380px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section class="v" id="v-bosh">
+<div class="only-m">
+<div class="hero">
+<div class="pat"></div>
+<h1>Assalomu alaykum, Abdulla aka</h1>
+<p>Umra safaringizgacha <b id="daysLeft" style="color:var(--au2)">—</b> kun qoldi</p>
+<svg class="sc" viewBox="0 0 400 210" aria-label="Masjid darvozasi va tungi osmon">
+<defs><linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F1DA94"/><stop offset="1" stop-color="#B8901E"/></linearGradient>
+<linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".9"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></linearGradient></defs>
+<g fill="#E8D08A"><circle cx="40" cy="30" r="1.6"/><circle cx="90" cy="16" r="1.2"/><circle cx="330" cy="22" r="1.5"/><circle cx="370" cy="58" r="1.1"/><circle cx="60" cy="80" r="1"/><circle cx="300" cy="70" r="1.2"/></g>
+<path d="M332 26a20 20 0 1 0 14 34 16 16 0 1 1-14-34z" fill="url(#gd)"/>
+<g fill="#06392E" opacity=".8"><path d="M0 210V150h30v-30l10-14 10 14v30h40v60z"/><path d="M310 210v-56h36v-26l9-12 9 12v26h36v56z"/></g>
+<rect x="38" y="70" width="6" height="80" fill="#05362B"/><path d="M41 52l7 18h-14z" fill="url(#gd)"/>
+<rect x="356" y="70" width="6" height="84" fill="#05362B"/><path d="M359 52l7 18h-14z" fill="url(#gd)"/>
+<path d="M120 210V118c0-38 34-68 80-88 46 20 80 50 80 88v92z" fill="#04241D" stroke="url(#gd)" stroke-width="4"/>
+<path d="M146 210v-82c0-26 22-46 54-60 32 14 54 34 54 60v82z" fill="url(#gl)" opacity=".35"/>
+<path d="M146 210v-82c0-26 22-46 54-60 32 14 54 34 54 60v82" fill="none" stroke="url(#gd)" stroke-width="2.5"/>
+<g fill="none" stroke="#E8D08A" stroke-width="1.2" opacity=".8"><path d="M200 96l6 10 11-4-4 11 10 5-10 5 4 11-11-4-6 10-6-10-11 4 4-11-10-5 10-5-4-11 11 4z"/></g>
+<path d="M200 140v18" stroke="url(#gd)" stroke-width="2"/><path d="M192 158h16l-3 18h-10z" fill="url(#gd)"/><ellipse cx="200" cy="184" rx="26" ry="10" fill="#FFE9A8" opacity=".18"/>
+<rect x="100" y="204" width="200" height="6" fill="url(#gd)"/>
+</svg>
+<div class="trip">
+<div>Jo'nash<b>15-fevral</b></div><div>Haramgacha<b>600 m</b></div><div>Guruh<b>№ 12</b></div>
+</div>
+<p class="note" style="color:#BFD3CA">Namuna ma'lumot</p>
+</div>
+
+<div class="ttl"><h2>Keyingi qadam</h2><a href="#umra" class="mut">Barchasi</a></div>
+<div class="card next">
+<svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--soft)" stroke-width="4"/><circle id="ringFg" cx="18" cy="18" r="15.5" fill="none" stroke="var(--au)" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 100" transform="rotate(-90 18 18)" pathLength="100"/><text id="ringTxt" x="18" y="22" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">0%</text></svg>
+<div style="flex:1"><b id="nextStep">Ehromga tayyorgarlik</b><div class="mut" id="nextHint">Umra amallarining 1-bosqichi</div></div>
+<button class="btn" data-go="umra">Davom</button>
+</div>
+
+<div class="ttl"><h2>Tezkor</h2><a href="#yana" class="mut">Barcha bo'limlar</a></div>
+<div class="grid" id="tiles"></div>
+<button class="btn gh" data-go="yana" style="width:100%;margin-top:12px">Barcha bo'limlar</button>
+</div>
+
+<style>
+.only-d{display:none}
+.dhero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:48px;align-items:center;background:linear-gradient(160deg,#04241D,#0B5D4B 65%,#0E6B57);color:#F3EEDF;position:relative;overflow:hidden;padding:72px max(5vw,32px) 64px;margin-inline:calc(50% - 50vw)}
+.dhero>.pat{position:absolute;inset:0;opacity:.28}
+.dhero>*{position:relative}
+.dhero h1{font-size:clamp(40px,4.2vw,58px);color:#fff;line-height:1.05}
+.dhero p.lead{font-size:19px;color:#D8E6DF;max-width:34em;margin:18px 0 26px}
+.dhero .row .btn{min-height:52px;padding:12px 24px;font-size:17px}
+.dhero ul{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px;color:#D8E6DF}
+.dhero li::before{content:"✦ ";color:var(--au2)}
+.phone{justify-self:center;width:min(330px,100%);aspect-ratio:9/18.5;border-radius:42px;background:#021712;border:3px solid var(--au);padding:12px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.phone .scr{height:100%;border-radius:32px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
+.phone .ph{background:var(--em2);color:var(--au2);font:600 15px Lora,serif;padding:16px;border-bottom:2px solid var(--au)}
+.phone .pc{padding:14px;display:grid;gap:10px;color:var(--ink);font-size:13px}
+.phone .pc div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.phone .big2{font:700 46px Lora,serif;color:var(--em);text-align:center}
+.dsec{padding:64px 0}
+.dsec h2.h{font-size:clamp(30px,3vw,40px);margin-bottom:10px}
+.dsec p.sub{color:var(--mut);max-width:44em;margin:0 0 28px;font-size:17px}
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.fc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;cursor:pointer;transition:transform .15s,border-color .15s}
+.fc:hover{transform:translateY(-3px);border-color:var(--au)}
+.fc i{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--em2);color:var(--au2);margin-bottom:14px}
+.fc h3{font-size:20px;margin-bottom:6px}
+.fc p{margin:0;color:var(--mut);font-size:15px}
+.journey{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;counter-reset:j}
+.journey>div{padding:0 18px 0 0;position:relative}
+.journey>div::before{counter-increment:j;content:counter(j);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--au);color:#2A2208;font-weight:700;margin-bottom:14px;position:relative;z-index:1}
+.journey>div::after{content:"";position:absolute;top:21px;left:44px;right:0;height:2px;background:var(--line)}
+.journey>div:last-child::after{display:none}
+.journey h3{font-size:19px;margin-bottom:6px}.journey p{margin:0;color:var(--mut);font-size:15px}
+.band2{background:var(--em2);color:#F3EEDF;margin-inline:calc(50% - 50vw);padding:64px max(5vw,32px)}
+.band2 .in{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+.band2 h2{font-size:clamp(30px,3vw,40px);color:#fff}.band2 p{color:#D8E6DF;font-size:17px}
+.band2 .kpi div{background:rgba(255,255,255,.06);border-color:rgba(232,208,138,.35);color:#D8E6DF}.band2 .kpi b{color:var(--au2)!important}
+.band2 ul{padding-left:20px;color:#D8E6DF}
+.inst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+</style>
+<div class="only-d">
+<div class="dhero">
+<div class="pat"></div>
+<div>
+<h1>Haj va Umra safaringizda ishonchli hamroh</h1>
+<p class="lead">Safardan oldin o'rganing, Makka va Madinada qadamma-qadam yo'l-yo'riq oling, guruhingiz va oilangiz bilan doim aloqada bo'ling — hammasi o'zbek tilida.</p>
+<div class="row"><button class="btn au" data-go="umra">Umrani o'rganishni boshlash</button><button class="btn gh" style="color:#F3EEDF;border-color:rgba(232,208,138,.5)" data-go="sozlama">Telefonga o'rnatish</button></div>
+<ul><li>Umra va Haj yo'riqnomasi</li><li>O'zbekcha AI yordamchi</li><li>Tavof va sa'y hisoblagichi</li><li>Guruh, SOS va oila kuzatuvi</li><li>Arabcha iboralar va tarjima</li><li>Turfirmalar uchun CRM</li></ul>
+</div>
+<div class="phone" aria-hidden="true"><div class="scr"><div class="ph">Ziyorat AI · Tavof</div><div class="pc"><div class="big2">5<span style="font-size:18px;color:var(--mut)"> / 7</span></div><div><b>Keyingi duo</b><br>Rukni Yamoniy va Hajarul asvad orasida: «Robbanaa aatinaa…»</div><div><b>Guruh № 12</b><br>Bomdoddan keyin 1-darvoza oldida yig'ilamiz</div><div><b>Mehmonxonam</b><br>Al Safwa Tower · 600 m · Yo'l ko'rsatish</div><div><b>Ziyorat AI</b><br>«Sa'y qayerdan boshlanadi?» — Safodan, 7 qatnov.</div><div style="background:var(--red);color:#fff;text-align:center;font-weight:700;border:0">SOS · Adashib qoldim</div></div></div></div>
+</div>
+
+<div class="dsec">
+<h2 class="h">Safarning har bosqichi uchun bitta ilova</h2>
+<p class="sub">Rasmiy Saudiya xizmatlari va xalqaro ziyorat ilovalaridagi eng foydali imkoniyatlar o'zbek ziyoratchisiga moslab bir joyga jamlangan.</p>
+<div class="fgrid" id="fgrid"></div>
+</div>
+
+<div class="dsec" style="padding-top:0">
+<h2 class="h">Safar yo'li</h2>
+<p class="sub">Tayyorgarlikdan uyga qaytguncha Ziyorat AI yoningizda.</p>
+<div class="journey">
+<div><h3>Tayyorgarlik</h3><p>Darslar va test, safar cheklisti, turfirmani tekshirish, safar jamg'armasi.</p></div>
+<div><h3>Safar</h3><p>Parvoz va mehmonxona kartasi, guruh xabarlari, transport va kunlik reja.</p></div>
+<div><h3>Umra va Haj</h3><p>Bosqichma-bosqich yo'riqnoma, hisoblagich, duolar, xarita va AI yordamchi.</p></div>
+<div><h3>Qaytish</h3><p>Oilaga kutib olish eslatmasi, duo omonatlari, tajriba va baho.</p></div>
+</div>
+</div>
+
+<div class="band2">
+<div class="in">
+<div><h2>Turfirmalar uchun CRM</h2><p>Guruhlar, safar jadvali, ziyoratchilarga push xabar, SOS murojaatlari va savdo voronkasi — bitta panelda.</p>
+<ul><li>Guruh va ziyoratchilar ro'yxati</li><li>Bir tugmada guruhga xabar</li><li>SOS va murojaatlarni boshqarish</li><li>Lidlar, paketlar va to'lovlar</li></ul>
+<button class="btn au" data-go="turfirma">Panelni ko'rish</button></div>
+<div class="kpi"><div><b>4</b>faol guruh</div><div><b>146</b>ziyoratchi</div><div><b>1</b>ochiq SOS</div><div><b>23</b>yangi lid</div></div>
+</div>
+</div>
+
+<div class="dsec">
+<h2 class="h">Oila va mahalla uchun</h2>
+<p class="sub">Ziyoratchining yaqinlari safar bosqichlarini kuzatadi, duo so'raydi va kutib olishga tayyorlanadi.</p>
+<div class="fgrid" id="fgrid2"></div>
+</div>
+
+<div class="dsec" style="padding-top:0">
+<h2 class="h">Telefonga o'rnating</h2>
+<p class="sub">Ziyorat AI do'konsiz, to'g'ridan-to'g'ri brauzerdan ilova kabi o'rnatiladi va internetsiz ham ishlaydi.</p>
+<div class="inst"><div class="card"><h3 style="font-size:20px">Android</h3><p class="mut">Chrome'da saytni oching → menyu ⋮ → «Ilovani o'rnatish» yoki «Bosh ekranga qo'shish».</p></div><div class="card"><h3 style="font-size:20px">iPhone</h3><p class="mut">Safari'da saytni oching → «Ulashish» → «Bosh ekranga qo'shish».</p></div></div>
+</div>
+</div>
+</section>
+
+<!-- UMRA -->
+<style>
+.steps{list-style:none;margin:0;padding:0}
+.st{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}
+.st>button{all:unset;box-sizing:border-box;width:100%;display:flex;gap:12px;align-items:center;padding:14px;cursor:pointer;min-height:64px}
+.st>button:focus-visible{outline:3px solid var(--au)}
+.num{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;border:2px solid var(--au);color:var(--au)}
+.st.done .num{background:var(--em);border-color:var(--em);color:#fff}
+.st .bd{display:none;padding:0 14px 14px 62px}.st.open .bd{display:block}
+.st ul{margin:6px 0 10px;padding-left:18px}
+.bar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--em),var(--au));width:0}
+</style>
+<section class="v" id="v-umra">
+<nav class="sub" data-sub="amal"></nav>
+<h1 style="font-size:30px" id="umH">Umra amallari</h1>
+<div class="seg" id="kindSeg" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px"><button data-k="umra" class="on">Umra</button><button data-k="haj">Haj</button></div>
+<p class="mut">Bosqichma-bosqich yo'riqnoma. Bajarganingizni belgilang — progress qurilmada saqlanadi.</p>
+<div class="bar" aria-hidden="true"><i id="umBar"></i></div>
+<p class="note" id="umTxt"></p>
+<div class="card" style="border-color:var(--au);background:var(--soft);margin-top:12px"><b>Diqqat:</b> matnlar namuna. Ilovaga chiqishdan oldin diniy mutaxassis tomonidan tasdiqlanadi.</div>
+<ol class="steps" id="steps"></ol>
+</section>
+
+<!-- HISOBLAGICH -->
+<style>
+.sub{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px;padding-bottom:2px}
+.sub a{flex:none;min-height:40px;display:inline-grid;place-items:center;padding:0 14px;border-radius:99px;border:1px solid var(--line);text-decoration:none;font-weight:600;font-size:14px;color:var(--mut)}
+.sub a.on{background:var(--em);border-color:var(--em);color:#fff}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--soft);padding:4px;border-radius:14px;margin-bottom:14px}
+.seg button{min-height:44px;border:0;border-radius:10px;background:transparent;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.cwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:center}
+.tap{width:min(70vw,260px);aspect-ratio:1;border-radius:50%;border:0;justify-self:center;background:radial-gradient(circle at 50% 35%,#0E6B57,#05362B);color:#fff;cursor:pointer;position:relative;box-shadow:0 0 0 6px var(--au),0 12px 30px rgba(6,57,46,.35)}
+.tap svg.arc{position:absolute;inset:-14px;width:calc(100% + 28px);height:calc(100% + 28px);pointer-events:none}
+.tap b{font-family:Lora,serif;font-size:clamp(56px,16vw,84px);display:block;line-height:1;color:var(--au2)}
+.tap span{font-size:15px;opacity:.85}
+.dots{display:flex;gap:8px;justify-content:center;margin:6px 0}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--au)}.dots i.f{background:var(--au)}
+.gps{border-color:var(--au)}
+.gps .st2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;font-size:13px;color:var(--mut)}
+.gps .st2 b{display:block;font-size:17px;color:var(--ink)}
+.radar{width:100%;max-width:300px;justify-self:center;aspect-ratio:1;background:var(--soft);border-radius:20px;display:block}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--em)}
+.live::before{content:"";width:9px;height:9px;border-radius:50%;background:#2ECC71;box-shadow:0 0 0 3px rgba(46,204,113,.25)}
+@media(min-width:900px){.cwrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+<section class="v" id="v-hisob">
+<nav class="sub" data-sub="amal"></nav>
+<h1 style="font-size:30px">GPS hisoblagich</h1>
+<p class="mut">Telefon GPS orqali tavof aylanalari va sa'y qatnovlarini avtomatik sanaydi. Qo'lda bosish ham mumkin.</p>
+<div class="seg" id="cSeg"><button data-m="tavof" class="on">Tavof</button><button data-m="say">Sa'y</button><button data-m="tasbeh">Tasbeh</button></div>
+<div class="card gps" id="gpsCard">
+<div class="sw"><div><b>GPS bilan avtomatik sanash</b><div class="mut" id="gpsTxt">O'chiq</div></div><button class="tg" id="gpsTg" role="switch" aria-checked="false" aria-label="GPS bilan sanash"></button></div>
+<div class="st2"><div>Aniqlik<b id="gAcc">—</b></div><div id="gDl">Ka'bagacha<b id="gDist">—</b></div><div>Joriy aylana<b id="gLap">—</b></div></div>
+<div class="row" style="margin-top:12px"><button class="btn gh" id="gDemo">Demo: simulyatsiya</button><span class="mut" id="gMode"></span></div>
+</div>
+<div class="cwrap">
+<div style="display:grid;gap:10px;justify-items:center"><button class="tap" id="tap"><svg class="arc" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="none" stroke="var(--au2)" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 300" pathLength="100" id="lapArc" transform="rotate(-90 50 50)"/></svg><b id="cNum">0</b><span id="cLbl">aylana / 7</span></button>
+<div class="dots" id="dots"></div></div>
+<svg class="radar" id="radar" viewBox="-100 -100 200 200" aria-label="Harakat sxemasi"></svg>
+</div>
+<p class="mut" id="cHint" style="text-align:center"></p>
+<div class="row" style="justify-content:center"><button class="btn gh" id="cUndo">Bittaga qaytarish</button><button class="btn gh" id="cReset">Qayta boshlash</button></div>
+<p class="note">GPS Masjidul Harom ichida (ko'p qavatli, tirband joyda) xato berishi mumkin: aniqlik 35 m dan yomon bo'lsa nuqtalar hisobga olinmaydi. Har doim o'z hisobingizni ham yuriting.</p>
+</section>
+
+<!-- DUOLAR -->
+<style>
+.dua .tr{font-style:italic;color:var(--mut);margin:4px 0}
+.dua .ar{text-align:right;margin:6px 0}
+.srch{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:10px 14px;font-size:16px;margin-bottom:12px}
+</style>
+<section class="v" id="v-duolar">
+<nav class="sub" data-sub="amal"></nav>
+<h1 style="font-size:30px">Duolar</h1>
+<p class="mut">Arabcha matn, o'qilishi va ma'nosi.</p>
+<input class="srch" id="duaQ" type="search" placeholder="Qidirish: talbiya, sa'y, tavof…" aria-label="Duo qidirish">
+<div id="duaList"></div>
+<p class="note">Namuna kontent — tasdiqlash va audio keyingi bosqichda qo'shiladi.</p>
+</section>
+
+<!-- XARITA -->
+<style>
+.pl{display:flex;gap:12px;align-items:center}
+.pl .pin{width:44px;height:44px;border-radius:12px;flex:none;display:grid;place-items:center;background:var(--em);color:var(--au2)}
+.pl .pin.au{background:var(--au);color:#2A2208}
+.cardAr{background:#fff;color:#111;border:3px solid var(--au);border-radius:16px;padding:16px;text-align:center}
+.cardAr .ar{font-size:1.7em;direction:rtl}
+</style>
+<section class="v" id="v-xarita">
+<h1 style="font-size:30px">Joylar</h1>
+<p class="mut">Saqlangan manzillar oflayn ko'rinadi. Yo'l uchun xarita ilovasida ochiladi.</p>
+<div id="places" style="margin-top:12px"></div>
+<div class="ttl"><h2>Ziyorat joylari</h2></div>
+<div class="seg" id="zSeg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-z="Makka" class="on">Makka</button><button data-z="Madina">Madina</button></div>
+<div id="zList"></div>
+<div class="card" style="background:var(--soft)"><b>Rasmiy xizmatlar</b><p class="mut" style="margin:6px 0 10px">Ruxsatnomalar, Ravzaga yozilish va rasmiy Umra xizmatlari Saudiya Arabistonining Nusuk platformasi orqali amalga oshiriladi.</p><a class="btn gh" style="text-decoration:none;display:inline-grid;place-items:center" href="https://www.nusuk.sa/" target="_blank" rel="noopener">Nusuk'ni ochish</a></div>
+<div class="ttl"><h2>Taksi uchun karta</h2></div>
+<div class="cardAr"><div class="ar">من فضلك خذني إلى هذا الفندق</div><div style="margin:6px 0 10px">Iltimos, meni shu mehmonxonaga olib boring</div><b style="font-size:20px">Hotel Al Safwa Tower</b><div>Ibrahim Al Khalil St, Makkah</div></div>
+<p class="note">Mehmonxona va manzil — namuna. Haqiqiy ma'lumot turfirmadan avtomatik keladi.</p>
+</section>
+
+<!-- GURUH -->
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<style>
+.gsel{display:flex;gap:8px;overflow-x:auto;margin:10px 0 14px}
+.gsel button{flex:none;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:6px 14px;cursor:pointer;text-align:left;font-size:14px}
+.gsel button.on{border-color:var(--au);box-shadow:0 0 0 2px var(--au) inset}
+#gmap{height:min(58vh,420px);border-radius:18px;border:2px solid var(--au);background:#dfe8e3;overflow:hidden;z-index:1}
+.mem{display:flex;gap:12px;align-items:center;min-height:56px;border-bottom:1px solid var(--line);cursor:pointer}
+.mem:last-child{border-bottom:0}
+.av{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;color:#fff}
+.mk{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;color:#fff;font:700 13px Manrope,sans-serif;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.mk.sos{animation:pulse 1s infinite}@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(192,57,43,.25)}}
+.sosb{width:100%;min-height:68px;border:0;border-radius:18px;background:var(--red);color:#fff;font-size:20px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(192,57,43,.35)}
+.msg{border-left:3px solid var(--au);padding:4px 0 4px 12px;margin:10px 0}
+.msg small{color:var(--mut)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.tg{width:52px;height:30px;border-radius:99px;border:0;background:var(--line);position:relative;cursor:pointer;flex:none}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
+.tg[aria-checked=true]{background:var(--em)}.tg[aria-checked=true]::after{left:25px}
+.leaflet-container{font:inherit}
+@media(min-width:900px){.gwrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}}
+</style>
+<section class="v" id="v-guruh">
+<h1 style="font-size:30px">Guruhlarim</h1>
+<div class="gsel" id="gsel"></div>
+<div class="gwrap">
+<div>
+<div id="gmap" role="region" aria-label="Guruh a'zolari xaritasi"></div>
+<div class="row" style="margin-top:10px"><button class="btn gh" id="gFit">Hammani ko'rsatish</button><button class="btn gh" id="gMe">Men qayerdaman</button><span class="mut" id="gSrc"></span></div>
+</div>
+<div>
+<div class="card" style="margin-top:14px">
+<div class="sw"><div><b>Joylashuvimni ulashish</b><div class="mut" id="locTxt">O'chiq · faqat roziligingiz bilan</div></div><button class="tg" id="loc" role="switch" aria-checked="false" aria-label="Joylashuvni ulashish"></button></div>
+</div>
+<div class="card"><div class="ttl" style="margin:0 0 6px"><h2 style="font-size:19px">A'zolar</h2><span class="tag" id="mCount"></span></div><div id="mems"></div></div>
+<button class="sosb" id="sos">SOS · Adashib qoldim</button>
+<div class="row" style="margin-top:10px"><a class="btn" id="callLead" href="tel:+998901234567" style="text-decoration:none;display:inline-grid;place-items:center">Rahbarga qo'ng'iroq</a><span class="mut">+998 90 123 45 67</span></div>
+</div>
+</div>
+<div class="ttl"><h2>Guruh xabarlari</h2></div>
+<div class="card" id="msgs"></div>
+<p class="note">Guruh a'zolari, rahbar va xabarlar — demo ma'lumot. Server ulanganda haqiqiy joylashuvlar ko'rinadi.</p>
+</section>
+
+<!-- O'QISH -->
+<style>
+.course{display:flex;gap:12px;align-items:center}
+.course .ic{width:52px;height:52px;border-radius:14px;flex:none;background:var(--em2);display:grid;place-items:center;color:var(--au2);font-family:Lora,serif;font-weight:700;font-size:20px}
+.q button{display:block;width:100%;text-align:left;min-height:48px;margin:6px 0;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:10px 14px;cursor:pointer}
+.q button.ok{border-color:var(--em);background:color-mix(in srgb,var(--em) 14%,var(--card))}
+.q button.no{border-color:var(--red)}
+</style>
+<section class="v" id="v-oqish">
+<h1 style="font-size:30px">Safardan oldin o'qish</h1>
+<p class="mut">Qisqa darslar va test. Sertifikat bilan yakunlanadi.</p>
+<div id="courses" style="margin-top:12px"></div>
+<div class="ttl"><h2>Mini test</h2><span class="tag" id="qScore">0 / 3</span></div>
+<div class="card q" id="quiz"></div>
+</section>
+
+<!-- OILA / MAHALLIY -->
+<style>
+.tl{list-style:none;margin:0;padding:0}
+.tl li{position:relative;padding:0 0 16px 28px}
+.tl li::before{content:"";position:absolute;left:7px;top:6px;bottom:-6px;width:2px;background:var(--line)}
+.tl li:last-child::before{display:none}
+.tl li::after{content:"";position:absolute;left:0;top:4px;width:16px;height:16px;border-radius:50%;border:2px solid var(--au);background:var(--bg)}
+.tl li.d::after{background:var(--em);border-color:var(--em)}
+.inp{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:10px 12px;font-size:16px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--em)}
+.big{font-family:Lora,serif;font-size:30px;color:var(--em)}
+:root[data-theme=dark] .big{color:var(--au2)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .big{color:var(--au2)}}
+</style>
+<section class="v" id="v-oila">
+<h1 style="font-size:30px">Oila va mahalla</h1>
+<p class="mut">O'zbekistonda qolgan yaqinlar va safarga tayyorlanayotganlar uchun.</p>
+
+<div class="ttl"><h2>Oilam kuzatuvi</h2><span class="tag">Rozilik bilan</span></div>
+<div class="card"><ul class="tl" id="tl"></ul><p class="note">Ziyoratchi ruxsat bergan bosqichlargina ko'rinadi. Namuna.</p></div>
+
+<div class="ttl"><h2>Duo omonati</h2></div>
+<div class="card">
+<p class="mut" style="margin-top:0">Yaqinlaringiz so'ragan duolarni yozib boring va belgilang.</p>
+<form class="row" id="duaForm"><input class="inp" id="duaNew" placeholder="Masalan: Onam — sog'lik uchun" aria-label="Yangi duo omonati"><button class="btn au">Qo'shish</button></form>
+<div id="omonat" style="margin-top:8px"></div>
+</div>
+
+<div class="ttl"><h2>Turfirmani tekshirish</h2></div>
+<div class="card">
+<form class="row" id="agForm"><input class="inp" id="agQ" placeholder="Turfirma nomi yoki STIR" aria-label="Turfirma nomi"><button class="btn">Tekshirish</button></form>
+<div id="agRes" style="margin-top:10px"></div>
+<p class="note">Prototipda namuna ro'yxat. Haqiqiy versiyada rasmiy reestr bilan solishtiriladi.</p>
+</div>
+
+<div class="ttl"><h2>Safar jamg'armasi</h2></div>
+<div class="card">
+<div class="row"><label style="flex:1">Maqsad, so'm<input class="inp" id="jGoal" type="number" inputmode="numeric" value="25000000" style="width:100%"></label><label style="flex:1">Bor mablag', so'm<input class="inp" id="jHave" type="number" inputmode="numeric" value="7000000" style="width:100%"></label></div>
+<label>Necha oyda?<input class="inp" id="jMon" type="number" inputmode="numeric" value="8" style="width:100%"></label>
+<p style="margin:12px 0 0">Har oy yig'ish kerak: <span class="big" id="jOut">—</span></p>
+</div>
+
+<div class="ttl"><h2>Tayyorgarlik ro'yxati</h2></div>
+<div class="card" id="prep"></div>
+<p class="note">Talablar o'zgarishi mumkin — har bir bandni rasmiy manbadan tekshiring.</p>
+</section>
+
+<!-- TURFIRMA CRM -->
+<style>
+.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.kpi b{display:block;font-family:Lora,serif;font-size:32px;color:var(--em)}
+:root[data-theme=dark] .kpi b{color:var(--au2)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .kpi b{color:var(--au2)}}
+.kpi .alarm b{color:var(--red)}
+.pipe .r{display:grid;grid-template-columns:110px minmax(0,1fr) 36px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.pipe .r i{display:block;height:14px;border-radius:99px;background:linear-gradient(90deg,var(--em),var(--au))}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:600}
+.scroll{overflow-x:auto}
+</style>
+<section class="v" id="v-turfirma">
+<h1 style="font-size:30px">Turfirma paneli</h1>
+<p class="mut">"Nur Safar" MChJ · operator ko'rinishi · namuna</p>
+<div class="kpi" style="margin-top:12px"><div><b>4</b>faol guruh</div><div><b>146</b>ziyoratchi</div><div class="alarm"><b>1</b>ochiq SOS</div><div><b>23</b>yangi lid</div></div>
+<div class="ttl"><h2>Guruhlar</h2><button class="btn au" id="sendAll">Xabar yuborish</button></div>
+<div class="card scroll"><table><thead><tr><th>Guruh</th><th>Sana</th><th>Odam</th><th>Rahbar</th></tr></thead><tbody id="grpT"></tbody></table></div>
+<div class="ttl"><h2>Savdo voronkasi</h2></div>
+<div class="card pipe" id="pipe"></div>
+<div class="ttl"><h2>Murojaatlar</h2></div>
+<div class="card" id="tickets"></div>
+</section>
+
+<!-- AI -->
+<style>
+.chat{display:flex;flex-direction:column;gap:10px;min-height:300px}
+.bub{max-width:86%;padding:12px 14px;border-radius:16px;line-height:1.5}
+.bub.me{align-self:flex-end;background:var(--em);color:#fff;border-bottom-right-radius:4px}
+.bub.ai{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.bub.ai small{display:block;margin-top:6px;color:var(--mut);font-size:13px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}
+.chips button{flex:none;min-height:40px;border-radius:99px;border:1px solid var(--au);background:transparent;padding:6px 14px;cursor:pointer;color:var(--ink)}
+.ask{display:flex;gap:8px;position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--bg);padding:10px 0}
+</style>
+<section class="v" id="v-ai">
+<h1 style="font-size:30px">Ziyorat AI yordamchi</h1>
+<p class="mut">Savolingizni o'zbek tilida yozing. Javoblar faqat tasdiqlangan kontentdan, manbasi bilan beriladi.</p>
+<div class="card" style="border-color:var(--au);background:var(--soft)">AI fatvo va tibbiy maslahat bermaydi. Murakkab masalalarda guruh rahbari yoki olimga murojaat qiling.</div>
+<div class="chips" id="chips"></div>
+<div class="chat" id="chat"></div>
+<form class="ask" id="askF"><input class="inp" id="askQ" placeholder="Masalan: Tavof necha aylana?" aria-label="Savol"><button class="btn au">Yuborish</button></form>
+<p class="note">Prototip: javoblar oldindan yozilgan namuna bazadan. Haqiqiy versiyada RAG va til modeli ulanadi.</p>
+</section>
+
+<!-- YORDAM -->
+<section class="v" id="v-yordam">
+<h1 style="font-size:30px">Tezkor yordam</h1>
+<p class="mut">Arabcha iboralar, valyuta va favqulodda raqamlar.</p>
+<div class="ttl"><h2>Arabcha iboralar</h2></div>
+<div id="phr"></div>
+<div class="ttl"><h2>Valyuta kalkulyatori</h2></div>
+<div class="card">
+<div class="row"><label style="flex:1">Summa<input class="inp" id="fxA" type="number" inputmode="decimal" value="100" style="width:100%"></label><label style="flex:1">Valyuta<select class="inp" id="fxC" style="width:100%"><option value="SAR">Saudiya riyoli (SAR)</option><option value="USD">AQSh dollari (USD)</option><option value="UZS">O'zbek so'mi (UZS)</option></select></label></div>
+<label>1 USD necha so'm<input class="inp" id="fxR" type="number" inputmode="numeric" value="12600" style="width:100%"></label>
+<div id="fxOut" style="margin-top:12px"></div>
+<p class="note">Riyol dollarga 3,75 kursda bog'langan. So'm kursini o'zingiz yangilang — namuna qiymat.</p>
+</div>
+<div class="ttl"><h2>Favqulodda raqamlar</h2></div>
+<div class="card" id="emg"></div>
+<p class="note">Saudiya Arabistonidagi umumiy raqamlar. Elchixona va turfirma raqamlari safar kartangizdan olinadi.</p>
+</section>
+
+<!-- YANA -->
+<style>
+.mgrp h3{font-size:15px;font-family:Manrope,sans-serif;color:var(--mut);font-weight:700;margin:22px 0 8px}
+.mi{display:flex;gap:14px;align-items:center;min-height:60px;padding:8px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;text-decoration:none}
+.mi i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--em);flex:none}
+.mi span{flex:1}.mi small{display:block;color:var(--mut);font-size:13px}
+</style>
+<section class="v" id="v-yana">
+<h1 style="font-size:30px">Barcha bo'limlar</h1>
+<div id="menu" class="mgrp"></div>
+</section>
+
+<!-- SOZLAMA -->
+<section class="v" id="v-sozlama">
+<h1 style="font-size:30px">Sozlamalar</h1>
+<div class="card">
+<div class="sw"><div><b>Kirill yozuvi</b><div class="mut">Ilova matnini kirillda ko'rsatish</div></div><button class="tg" id="cyr" role="switch" aria-checked="false" aria-label="Kirill yozuvi"></button></div>
+<div class="sw"><div><b>Qulaylik rejimi</b><div class="mut">Katta shrift va tugmalar</div></div><button class="tg" id="bigTg" role="switch" aria-checked="false" aria-label="Qulaylik rejimi"></button></div>
+</div>
+<div class="card"><b>Telefonga o'rnatish</b>
+<p class="mut" style="margin:6px 0 0"><b>Android (Chrome):</b> menyu ⋮ → «Bosh ekranga qo'shish» yoki «Ilovani o'rnatish».<br><b>iPhone (Safari):</b> «Ulashish» tugmasi → «Bosh ekranga qo'shish».</p>
+</div>
+<p class="note">Ziyorat AI prototipi · v0.2</p>
+</section>
+
+</main>
+<style>
+footer.only-d{background:#021712;color:#A9BDB4;border-top:2px solid var(--au);padding:40px max(5vw,32px)}
+footer .in{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:32px}
+footer b{color:var(--au2);font-family:Lora,serif;font-size:20px}
+footer h4{color:#F3EEDF;margin:0 0 10px;font-size:15px}
+footer a{display:block;color:#A9BDB4;text-decoration:none;padding:3px 0}
+footer a:hover{color:var(--au2)}
+</style>
+<footer class="only-d"><div class="in">
+<div><b>Ziyorat AI</b><p>O'zbek ziyoratchilari uchun Haj va Umra yordamchisi. Prototip, 2026.</p></div>
+<div><h4>Ziyoratchiga</h4><a href="#umra">Umra va Haj</a><a href="#duolar">Duolar</a><a href="#hisob">Hisoblagich</a><a href="#ai">AI yordamchi</a></div>
+<div><h4>Safarda</h4><a href="#xarita">Joylar</a><a href="#guruh">Guruh va SOS</a><a href="#yordam">Tezkor yordam</a><a href="#oila">Oila va mahalla</a></div>
+<div><h4>Hamkorlarga</h4><a href="#turfirma">Turfirma paneli</a><a href="#oqish">O'qish markazi</a><a href="#sozlama">O'rnatish</a></div>
+</div></footer>
+
+<style>
+nav.bn{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--em2);border-top:2px solid var(--au);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.bn div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+nav.bn a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;min-height:62px;color:#A9BDB4;text-decoration:none;font-size:12px;font-weight:600}
+nav.bn a.on{color:var(--au2)}
+nav.bn svg{width:24px;height:24px}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;z-index:20;padding:16px}
+.dlg.on{display:grid}
+.dlg>div{background:var(--card);border-radius:20px;padding:20px;max-width:420px;width:100%;border:2px solid var(--au)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--em2);color:#F3EEDF;border:1px solid var(--au);padding:10px 16px;border-radius:12px;z-index:30;display:none;max-width:90vw}
+</style>
+<nav class="bn" aria-label="Asosiy menyu"><div id="nav"></div></nav>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true"><div><h3 id="dlgT" style="font-size:22px"></h3><p id="dlgB"></p><div class="row" style="justify-content:flex-end"><button class="btn gh" id="dlgNo">Bekor qilish</button><button class="btn" id="dlgOk">Tasdiqlash</button></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+</div>
+
+<style>
+.top .brand{flex:none}.dn{display:none}
+@media(min-width:900px){
+.only-m{display:none}.only-d{display:block}
+.app{max-width:none;padding-bottom:0}
+nav.bn{display:none}
+.top{padding:12px max(4vw,24px);gap:20px}
+.dn{display:flex;gap:4px;flex-wrap:wrap;flex:1;justify-content:center}
+.dn a{color:#D8E6DF;text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:600;font-size:15px}
+.dn a:hover,.dn a.on{color:var(--au2);background:rgba(232,208,138,.1)}
+.top .sp{display:none}
+main{max-width:1200px;margin:0 auto;padding:0 32px}
+section.v:not(#v-bosh){max-width:900px;margin:0 auto;padding:40px 0 64px}
+section.v:not(#v-bosh)>h1{font-size:40px!important}
+#places,#zList,#msgs,#courses,#phr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.ask{bottom:0}
+.toast{bottom:32px}
+}
+@media(min-width:900px) and (max-width:1100px){.dn a{padding:8px 8px;font-size:14px}}
+</style>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
