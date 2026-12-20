@@ -1,5 +1,8 @@
 // Profillar: turfirma, ziyoratchi, oila a'zosi. Kirish Telegram bot orqali tasdiqlanadi.
-const { db, save, newId } = require('./store');
+const fs = require('fs');
+const path = require('path');
+const { db, save, newId, DIR } = require('./store');
+const AVA = path.join(DIR, 'avatars');
 const tg = require('./telegram');
 
 const ROLES = { ziyoratchi: 'Ziyoratchi', oila: 'Oila a\'zosi', turfirma: 'Turfirma operatori' };
@@ -20,8 +23,9 @@ const lastLoc = new Map(); // userId -> {lat, lon, ts, sos, groupId}
 const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const maskPhone = p => p ? String(p).replace(/^(\+?\d{3,5})\d+(\d{2})$/, '$1 *** ** $2') : '';
 
+const photoUrl = u => u && u.photo ? `/api/avatar/${u.id}?v=${u.photo}` : null;
 function publicUser(u) {
-  return u && { id: u.id, role: u.role, roleName: ROLES[u.role], name: u.name, phone: maskPhone(u.phone), groupId: u.groupId || null, agency: u.agency || null, notify: u.notify !== false, telegram: !!u.tgChat };
+  return u && { id: u.id, role: u.role, roleName: ROLES[u.role], name: u.name, phone: maskPhone(u.phone), groupId: u.groupId || null, agency: u.agency || null, photo: photoUrl(u), notify: u.notify !== false, telegram: !!u.tgChat };
 }
 
 function userFrom(req) {
@@ -37,9 +41,22 @@ const usersInGroup = gid => Object.values(db.users).filter(u => u.role === 'ziyo
 const operators = () => Object.values(db.users).filter(u => u.role === 'turfirma');
 const notifyAll = (list, text) => list.forEach(u => u.tgChat && tg.send(u.tgChat, text));
 
+// Xabar uchun joylashuv: oxirgi 15 daqiqada ulashilgan bo'lsa
+function locOf(id) { const l = lastLoc.get(id); return l && Date.now() - l.ts < 15 * 60 * 1000 ? { lat: l.lat, lon: l.lon } : null; }
+const msgHits = new Map();
+function msgLimited(id) { const now = Date.now(), a = (msgHits.get(id) || []).filter(t => now - t < 60000); a.push(now); msgHits.set(id, a); return a.length > 10; }
+function avatar(res, id) {
+  if (!/^[\w-]{6,20}$/.test(id)) { res.writeHead(404); return res.end(); }
+  fs.readFile(path.join(AVA, id + '.jpg'), (err, buf) => {
+    if (err) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=86400' }); res.end(buf);
+  });
+}
+
 // ---- Bildirishnomalar (server.js dan chaqiriladi) ----
-function onGroupMessage(gid, from, text) {
-  notifyAll(usersInGroup(gid), `📢 <b>${esc(from)}</b> (guruh № ${esc(gid)}):\n${esc(text)}`);
+function onGroupMessage(gid, from, text, sender) {
+  const to = usersInGroup(gid).filter(u => !sender || u.id !== sender.id).concat(sender && sender.role === 'ziyoratchi' ? operators() : []);
+  notifyAll(to, `📢 <b>${esc(from)}</b> (guruh № ${esc(gid)}):\n${esc(text)}`);
 }
 function onLocation(user, gid, lat, lon, sos) {
   if (!user || user.role !== 'ziyoratchi') return;
@@ -250,6 +267,17 @@ async function handle(req, res, p, url, { send, body }) {
     }
     return send(res, 200, { ok: true });
   }
+  if (p === '/api/me/photo' && req.method === 'POST') {
+    if (!need()) return;
+    let d; try { d = await body(req, 6e5); } catch { return send(res, 400, { error: 'Rasm juda katta' }); }
+    const m = String(d.image || '').match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/);
+    const buf = m && Buffer.from(m[1], 'base64');
+    if (!buf || buf.length < 200 || buf.length > 4e5 || buf[0] !== 0xFF || buf[1] !== 0xD8) return send(res, 400, { error: 'Faqat JPEG rasm (400 KB gacha)' });
+    fs.mkdirSync(AVA, { recursive: true });
+    fs.writeFileSync(path.join(AVA, me.id + '.jpg'), buf);
+    me.photo = Date.now(); save();
+    return send(res, 200, { ok: true, photo: photoUrl(me) });
+  }
   if (p === '/api/family' && req.method === 'GET') {
     if (!need('oila')) return;
     const pg = db.users[me.pilgrimId];
@@ -264,4 +292,4 @@ async function handle(req, res, p, url, { send, body }) {
   return false;
 }
 
-module.exports = { handle, userFrom, startBot, onGroupMessage, onLocation, onSosCleared, AGENCY_NAME };
+module.exports = { handle, userFrom, startBot, onGroupMessage, onLocation, onSosCleared, AGENCY_NAME, locOf, msgLimited, avatar, photoUrl };

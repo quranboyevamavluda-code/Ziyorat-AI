@@ -34,4 +34,4 @@ Umra/Haj yo'riqnomasi · GPS tavof/sa'y hisoblagichi (burchak usuli, demo simuly
 - `sw.js` dagi `CACHE` versiyasini fayllar o'zgarganda oshirish.
 
 ## Keyingi ishlar
-GitHub'ga push · HTTPS deploy (Proxmox/nginx) · ikki tomonlama guruh chati · qibla va namoz eslatmasi · turfirma panelida yon menyu · CP2 uchun "CP1→CP2 o'zgarishlar" slaydi.
+GitHub'ga push · HTTPS deploy (Proxmox/nginx) · qibla va namoz eslatmasi · turfirma panelida yon menyu · CP2 uchun "CP1→CP2 o'zgarishlar" slaydi.

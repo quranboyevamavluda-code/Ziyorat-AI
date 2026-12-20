@@ -81,5 +81,31 @@ ${s.bot ? `<a class="za-b" href="${esc(s.bot)}" target="_blank" rel="noopener">$
   async function me() { if (!getT()) return null; try { return await req('/api/me'); } catch (e) { return e.status === 401 ? null : { offline: true }; } }
   async function logout() { try { await req('/api/auth/logout', { method: 'POST' }); } catch (e) {} setT(null); }
 
-  window.ZA = { req, me, logout, loginBox, token: getT, esc };
+  // Profil rasmi: tanlash → markazdan kvadrat qirqish (320px JPEG) → serverga
+  function pickPhoto() {
+    return new Promise((ok, fail) => {
+      const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*';
+      i.onchange = () => {
+        const f = i.files && i.files[0]; if (!f) return fail(new Error('Rasm tanlanmadi'));
+        const img = new Image(), u = URL.createObjectURL(f);
+        img.onload = () => { const s = Math.min(img.width, img.height), c = document.createElement('canvas'); c.width = c.height = 320; c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 320, 320); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.82)); };
+        img.onerror = () => { URL.revokeObjectURL(u); fail(new Error('Rasmni o\'qib bo\'lmadi')); };
+        img.src = u;
+      };
+      i.click();
+    });
+  }
+  async function setPhoto() { const d = await pickPhoto(); return req('/api/me/photo', { method: 'POST', body: JSON.stringify({ image: d }) }); }
+  // Avatar: rasm bo'lsa — rasm, bo'lmasa ism bosh harflari (rolga qarab rang)
+  const ROLE_C = { turfirma: '#B7950B', rahbar: '#B7950B', ziyoratchi: '#0B5D4B', oila: '#7D3C98' };
+  function avatar(name, photo, role, size) {
+    size = size || 44;
+    const ini = String(name || '?').split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase();
+    const st = `width:${size}px;height:${size}px;border-radius:50%;flex:none;display:inline-grid;place-items:center;overflow:hidden;font-weight:800;font-size:${Math.round(size * 0.38)}px;color:#fff;background:${ROLE_C[role] || '#0B5D4B'};box-shadow:0 0 0 2px var(--card),0 0 0 3px ${ROLE_C[role] || 'var(--line)'}`;
+    return photo && /^\/api\/avatar\/[\w-]+(\?v=\d+)?$/.test(photo)
+      ? `<span style="${st}"><img src="${esc(photo)}" alt="" style="width:100%;height:100%;object-fit:cover"></span>`
+      : `<span style="${st}" aria-hidden="true">${esc(ini)}</span>`;
+  }
+
+  window.ZA = { req, me, logout, loginBox, token: getT, esc, pickPhoto, setPhoto, avatar };
 })();

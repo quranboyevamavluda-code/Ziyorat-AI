@@ -436,6 +436,19 @@ section.v{display:none;padding-top:18px}#v-bosh{padding-top:0}section.v.on{displ
 @keyframes ring{from{transform:scale(.85);opacity:1}to{transform:scale(1.25);opacity:0}}
 .msg{border-left:3px solid var(--au);padding:4px 0 4px 12px;margin:10px 0}
 .msg small{color:var(--mut)}
+#msgs{max-height:460px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:2px}
+.gm{display:flex;gap:10px;align-items:flex-start}
+.gm.mine{flex-direction:row-reverse}
+.gmb{background:var(--soft);border-radius:4px 16px 16px 16px;padding:10px 12px;max-width:86%}
+.gm.mine .gmb{background:color-mix(in srgb,var(--em) 22%,var(--card));border-radius:16px 4px 16px 16px}
+.gmh{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.gmh small{color:var(--mut);margin-left:auto}
+.gmr{font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--card);color:var(--mut)}
+.gmr.turfirma,.gmr.rahbar{background:var(--au);color:#2A2208}
+.gmt{margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.gmp{display:inline-flex;align-items:center;gap:4px;margin-top:6px;min-height:34px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.gmf{display:flex;gap:8px;margin-top:12px}.gmf .inp{flex:1}
+.av{overflow:hidden}
+.pfph{position:relative;border:0;background:none;padding:0;cursor:pointer;flex:none}.pfph i{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--au);color:#2A2208;box-shadow:0 0 0 2px var(--card)}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
 .tg{width:52px;height:30px;border-radius:99px;border:0;background:var(--line);position:relative;cursor:pointer;flex:none}
 .tg::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
@@ -466,8 +479,8 @@ section.v{display:none;padding-top:18px}#v-bosh{padding-top:0}section.v.on{displ
 </div>
 </div>
 <div class="ttl"><h2>Guruh xabarlari</h2></div>
-<div class="card" id="msgs"></div>
-<p class="note">Guruh a'zolari, rahbar va xabarlar — demo ma'lumot. Server ulanganda haqiqiy joylashuvlar ko'rinadi.</p>
+<div class="card gchat"><div id="msgs" aria-live="polite"></div><form id="gmF" class="gmf" hidden><input class="inp" id="gmQ" maxlength="1000" placeholder="Guruhga xabar yozing…" aria-label="Guruhga xabar" autocomplete="off"><button class="btn au">Yuborish</button></form><p class="note" id="gmHint"></p></div>
+<p class="note">Server ulanmagan bo'lsa, a'zolar va xabarlar namuna sifatida ko'rsatiladi.</p>
 </section>
 
 <!-- O'QISH -->
@@ -728,7 +741,7 @@ nav.bn{display:none}
 main{max-width:1200px;margin:0 auto;padding:0 32px}
 section.v:not(#v-bosh){max-width:900px;margin:0 auto;padding:40px 0 64px}
 section.v:not(#v-bosh)>h1{font-size:40px!important}
-#places,#zList,#msgs,#courses,#phr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+#places,#zList,#courses,#phr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
 .ask{bottom:0}
 .toast{bottom:32px}
 }

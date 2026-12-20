@@ -204,7 +204,7 @@ $('#locNote').value=store.get('locNote','');$('#locNote').addEventListener('chan
 function drawMembers(){const me=myPos(),ref=me||KAABA,g=GROUPS.find(x=>x.id===gid);
  const list=members.filter(m=>m.id!==myId).map(m=>Object.assign({},m,{d:dist(ref,[m.lat,m.lon])})).sort((a,b)=>(b.sos-a.sos)||(b.role?1:0)-(a.role?1:0)||a.d-b.d);
  $('#mCount').textContent=(list.length+1)+' kishi';
- $('#mems').innerHTML=`<div class="mem" data-me="1"><span class="av" style="background:#2C7BE5">Men</span><div style="flex:1"><b>Siz</b><div class="mut">${me?(sharing?'Joylashuv ulashilmoqda':'Faqat sizga ko\'rinadi'):'Joylashuv noma\'lum'}${sosOn?' · <b style="color:var(--red)">SOS</b>':''}</div></div></div>`+list.map(m=>`<div class="mem" data-m="${esc(m.id)}"><span class="av" style="background:${m.sos?'var(--red)':esc(m.color||'#0B5D4B')}">${esc(ini(m.name))}</span><div style="flex:1"><b>${esc(m.name)}</b>${m.role?` <span class="tag">${esc(m.role)}</span>`:''}<div class="mut">${m.sos?'<b style="color:var(--red)">SOS — yordam so\'ramoqda</b> · ':''}${fmtD(m.d)} ${me?'sizdan':'Ka\'badan'} · ${ago(m.ts)}</div></div><span class="mut">›</span></div>`).join('');
+ $('#mems').innerHTML=`<div class="mem" data-me="1"><span class="av" style="background:#2C7BE5">Men</span><div style="flex:1"><b>Siz</b><div class="mut">${me?(sharing?'Joylashuv ulashilmoqda':'Faqat sizga ko\'rinadi'):'Joylashuv noma\'lum'}${sosOn?' · <b style="color:var(--red)">SOS</b>':''}</div></div></div>`+list.map(m=>`<div class="mem" data-m="${esc(m.id)}"><span class="av" style="background:${m.sos?'var(--red)':esc(m.color||'#0B5D4B')}">${m.photo&&/^\/api\/avatar\//.test(m.photo)?`<img src="${esc(m.photo)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:esc(ini(m.name))}</span><div style="flex:1"><b>${esc(m.name)}</b>${m.role?` <span class="tag">${esc(m.role)}</span>`:''}<div class="mut">${m.sos?'<b style="color:var(--red)">SOS — yordam so\'ramoqda</b> · ':''}${fmtD(m.d)} ${me?'sizdan':'Ka\'badan'} · ${ago(m.ts)}</div></div><span class="mut">›</span></div>`).join('');
  $('#gSrc').textContent=src==='server'?'● Server · jonli':'Demo rejim';
  if(gmap&&window.L){gLayer.clearLayers();list.forEach(m=>{L.marker([m.lat,m.lon],{icon:L.divIcon({className:'',iconSize:[34,34],iconAnchor:[17,17],html:`<div class="mk ${m.sos?'sos':''}" style="background:${m.sos?'#C0392B':esc(m.color||'#0B5D4B')}">${esc(ini(m.name))}</div>`})}).bindTooltip(`${esc(m.name)}${m.role?' ('+esc(m.role)+')':''} · ${ago(m.ts)}`,{direction:'top',offset:[0,-16]}).addTo(gLayer).on('click',()=>{})._mid=m.id});
   if(me){if(!meMk)meMk=L.marker(me,{zIndexOffset:900,icon:L.divIcon({className:'',iconSize:[34,34],iconAnchor:[17,17],html:'<div class="mk" style="background:#2C7BE5">Men</div>'})}).bindTooltip('Siz').addTo(gmap);else meMk.setLatLng(me);meMk.getElement()&&meMk.getElement().firstChild.classList.toggle('sos',sosOn)}}
@@ -249,15 +249,37 @@ $('#gFit').onclick=fitAll;
 $('#gMe').onclick=()=>{if(!myPos()){setShare(true)}const p=myPos();if(p&&gmap)gmap.flyTo(p,18)};
 $('#loc').onclick=()=>setShare(!sharing);
 $('#sos').onclick=doSOS;
-const MS=[['Jamshid (rahbar)','Bugun 05:10','Bomdoddan keyin 1-darvoza oldida yig\'ilamiz. Ehrom kiyimlaringizni tayyorlab qo\'ying.'],['Jamshid (rahbar)','Kecha 21:40','Ertaga soat 09:00 da Madinaga avtobus jo\'naydi. Avtobus № 3.'],['Turfirma','Kecha 18:00','Barcha pasportlar rahbarda. Savollar bo\'lsa, qo\'ng\'iroq qiling.']];
-function drawMsgs(list){$('#msgs').innerHTML=list.map(([a,t,m,n])=>`<div class="msg"${n?' style="border-color:var(--em)"':''}><b>${esc(a)}</b> <small>${esc(t)}</small><div>${esc(m)}</div></div>`).join('');if(cyrOn)applyCyr()}
+/* Guruh xabarlari: rasm, ism, rol, qayerdaligi; tasdiqlangan a'zolar ham yozadi */
+const NABAWI=[24.4672,39.6112];
+const ROLE_LBL=m=>m.role==='turfirma'?`Turfirma${m.org?' · '+m.org:''}`:m.role==='rahbar'?'Guruh rahbari':'A\'zo';
+const MS=(()=>{const t=Date.now(),p=(dx,dy)=>ll(dx,dy,KAABA);return[
+ {from:'Nur Safar',role:'turfirma',org:'Nur Safar',text:'Barcha pasportlar rahbarda. Savollar bo\'lsa, qo\'ng\'iroq qiling.',ts:t-15*3600e3,demo:1},
+ {from:'Jamshid Karimov',role:'rahbar',text:'Ertaga soat 09:00 da Madinaga avtobus jo\'naydi. Avtobus № 3.',ts:t-9*3600e3,lat:p(-60,-120)[0],lon:p(-60,-120)[1],demo:1},
+ {from:'Mavluda Qodirova',role:'ziyoratchi',text:'Men 1-darvoza oldidaman, kimdir yo\'qolgan bo\'lsa shu yerga keling.',ts:t-50*60e3,lat:p(-80,-20)[0],lon:p(-80,-20)[1],demo:1},
+ {from:'Jamshid Karimov',role:'rahbar',text:'Bomdoddan keyin 1-darvoza oldida yig\'ilamiz. Ehrom kiyimlaringizni tayyorlab qo\'ying.',ts:t-25*60e3,lat:p(-75,-25)[0],lon:p(-75,-25)[1],demo:1}]})();
+let meU=null,gMsgs=MS,tmpMk=null;
+function placeOf(m){if(m.lat==null)return'';const a=dist(KAABA,[m.lat,m.lon]),b=dist(NABAWI,[m.lat,m.lon]),near=a<=b?['Masjidul Haromdan',a]:['Masjidun Nabaviydan',b];
+ const me=myPos();return `${near[1]<5000?`${near[0]} ${fmtD(near[1])}`:''}${me&&dist(me,[m.lat,m.lon])<20000?`${near[1]<5000?' · ':''}sizdan ${fmtD(dist(me,[m.lat,m.lon]))}`:''}`}
+const tLbl=ts=>{const d=new Date(ts),n=new Date(),hm=d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===n.toDateString()?hm:(n-d<2*864e5?'Kecha '+hm:d.toLocaleDateString('ru-RU')+' '+hm)};
+function drawMsgs(list){gMsgs=list;const box=$('#msgs'),atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<60;
+ box.innerHTML=list.map(m=>{const mine=meU&&m.uid===meU.id,pl=placeOf(m);return`<div class="gm${mine?' mine':''}">${ZA.avatar(m.from,m.photo,m.role,44)}<div class="gmb"><div class="gmh"><b>${esc(mine?'Siz':m.from)}</b><span class="gmr ${esc(m.role||'')}">${esc(ROLE_LBL(m))}</span><small>${tLbl(m.ts)}</small></div><div class="gmt">${esc(m.text)}</div>${pl?`<button type="button" class="gmp" data-mloc="${m.lat},${m.lon}" data-mname="${esc(m.from)}">${ico('pin',16)} ${esc(pl)}</button>`:''}</div></div>`}).join('')||'<p class="mut">Hozircha xabar yo\'q.</p>';
+ if(cyrOn)applyCyr();if(atEnd||!box.dataset.init){box.dataset.init=1;const go=()=>{box.scrollTop=box.scrollHeight};go();requestAnimationFrame(go);setTimeout(go,300)}}
 let seenMsg=store.get('seenMsg',0);
-async function loadMsgs(){try{const j=await api('/api/groups/'+gid+'/messages');if(!j.messages||!j.messages.length)throw 0;
- const tf=ts=>new Date(ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});const last=j.messages[j.messages.length-1].ts;
- if(last>seenMsg&&seenMsg){toast('Yangi xabar: '+j.messages[j.messages.length-1].text.slice(0,60))}seenMsg=last;store.set('seenMsg',last);
- drawMsgs(j.messages.slice().reverse().map(m=>[m.from,tf(m.ts),m.text,1]))}catch(e){drawMsgs(MS)}}
+async function loadMsgs(){try{const j=await api('/api/groups/'+gid+'/messages');const list=j.messages||[];if(!list.length){drawMsgs(MS);return}
+ const last=list[list.length-1];if(last.ts>seenMsg&&seenMsg&&!(meU&&last.uid===meU.id))toast(`${last.from}: ${last.text.slice(0,60)}`);seenMsg=last.ts;store.set('seenMsg',last.ts);
+ drawMsgs(list.map(m=>Object.assign({role:'turfirma'},m)))}catch(e){drawMsgs(MS)}}
+function drawComposer(){const ok=meU&&meU.role==='ziyoratchi';$('#gmF').hidden=!ok;
+ $('#gmHint').innerHTML=ok?`Xabaringiz ${meU.photo?'rasmingiz':'ismingiz'} va joylashuvingiz (ulashilgan bo'lsa) bilan ko'rinadi.${meU.photo?'':' <a href="#profil">Rasm qo\'yish</a>'}`:meU?`Siz ${esc(meU.roleName)} sifatida kirgansiz — guruhga ziyoratchi ilovasidan yoziladi.`:'Guruhga yozish uchun <a href="#profil">Profilim</a> orqali kiring (Telegram bilan, 1 daqiqa).';if(cyrOn)applyCyr()}
+async function refreshMe(){if(!ZA.token()){meU=null;drawComposer();return}const m=await ZA.me();meU=m&&m.user?m.user:null;if(meU&&meU.role==='ziyoratchi'&&meU.groupId!==gid)syncGroup();drawComposer()}
+$('#gmF').addEventListener('submit',async e=>{e.preventDefault();const t=$('#gmQ').value.trim();if(!t)return;const b=$('#gmF button');b.disabled=true;
+ try{if(sharing)await pushMe();await api('/api/groups/'+gid+'/messages',{method:'POST',body:JSON.stringify({text:t})});$('#gmQ').value='';$('#msgs').dataset.init='';await loadMsgs()}
+ catch(x){toast(x.message==='401'?'Avval Profilim orqali kiring':x.message==='429'?'Juda tez yozyapsiz, biroz kuting':'Xabar yuborilmadi — internetni tekshiring')}b.disabled=false});
+$('#msgs').addEventListener('click',e=>{const b=e.target.closest('[data-mloc]');if(!b||!gmap||!window.L)return;const [la,lo]=b.dataset.mloc.split(',').map(Number);
+ if(tmpMk)tmpMk.remove();tmpMk=L.marker([la,lo],{icon:L.divIcon({className:'',iconSize:[36,36],iconAnchor:[18,18],html:`<div class="mk" style="background:#C9A227">${esc(ini(b.dataset.mname))}</div>`})}).bindTooltip(b.dataset.mname,{permanent:true,direction:'top',offset:[0,-16]}).addTo(gmap);
+ gmap.flyTo([la,lo],18);$('#gmap').scrollIntoView({behavior:'smooth',block:'center'})});
 drawMsgs(MS);
-hooks.guruh={enter(){drawGroupSel();drawDurs();liveTxt();initMap();setTimeout(()=>{gmap&&gmap.invalidateSize();loadGroup().then(()=>{if(!hooks.guruh.fitted){fitAll();hooks.guruh.fitted=1}})},60);clearInterval(pollT);loadMsgs();pollT=setInterval(()=>{if(sharing&&Date.now()>shareUntil){setShare(false);toast('Joylashuv ulashish muddati tugadi')}loadGroup();pushMe();loadMsgs()},5000)},leave(){clearInterval(pollT);pollT=null}};
+
+hooks.guruh={enter(){refreshMe();drawGroupSel();drawDurs();liveTxt();initMap();setTimeout(()=>{gmap&&gmap.invalidateSize();loadGroup().then(()=>{if(!hooks.guruh.fitted){fitAll();hooks.guruh.fitted=1}})},60);clearInterval(pollT);loadMsgs();pollT=setInterval(()=>{if(sharing&&Date.now()>shareUntil){setShare(false);toast('Joylashuv ulashish muddati tugadi')}loadGroup();pushMe();loadMsgs()},5000)},leave(){clearInterval(pollT);pollT=null}};
 
 /* courses + quiz */
 const CO=[['U','Umra: boshidan oxirigacha','6 dars · 35 daqiqa',60],['E','Ehrom va uning taqiqlari','3 dars · 15 daqiqa',100],['H','Haj amallari','9 dars · 1 soat',0],['S','Safar odobi va xavfsizlik','4 dars · 20 daqiqa',25]];
@@ -610,7 +632,7 @@ async function renderProf(){const el=$('#prof');el.innerHTML='<div class="card m
  const u=m.user;
  if(u.role!=='ziyoratchi'){el.innerHTML=`<div class="card"><b>${esc(u.name)}</b><p class="mut" style="margin:4px 0 10px">Siz ${esc(u.roleName)} sifatida kirgansiz.</p><div class="row">${linkBtn(u.role==='oila'?'oila/':'turfirma/',u.role==='oila'?'Oila sahifasi':'Turfirma paneli')}<button class="btn gh" data-pa="logout">Chiqish</button></div></div>`;return}
  store.set('myname',u.name);
- el.innerHTML=`<div class="card"><div class="row" style="gap:14px;flex-wrap:nowrap"><span class="av" style="background:var(--em);width:52px;height:52px">${esc(ini(u.name))}</span><div style="flex:1"><b style="font-size:20px">${esc(u.name)}</b><div class="mut">${esc(u.phone)} · Telegram orqali tasdiqlangan</div><div class="mut">Guruh № ${esc(u.groupId||gid)}</div></div></div></div>
+ el.innerHTML=`<div class="card"><div class="row" style="gap:14px;flex-wrap:nowrap"><button type="button" data-pa="photo" class="pfph" aria-label="Rasmni almashtirish">${ZA.avatar(u.name,u.photo,'ziyoratchi',64)}<i>${ico('cam',16)}</i></button><div style="flex:1"><b style="font-size:20px">${esc(u.name)}</b><div class="mut">${esc(u.phone)} · Telegram orqali tasdiqlangan</div><div class="mut">Guruh № ${esc(u.groupId||gid)}</div>${u.photo?'':'<button type="button" class="btn gh" data-pa="photo" style="margin-top:8px;min-height:40px">📷 Rasmimni qo\'yish</button>'}</div></div></div>
 <div class="ttl"><h2>Safar bosqichlari</h2><span class="tag">Oilangiz ko'radi</span></div>
 <div class="card">${m.stages.map(([k,t])=>`<label class="chk"><input type="checkbox" data-st="${k}" ${m.done.includes(k)?'checked':''}><span>${t}</span></label>`).join('')}<p class="note">Belgilagan bosqichingiz oila a'zolaringizga Telegram orqali darhol yuboriladi.</p></div>
 <div class="ttl"><h2>Oila a'zolari</h2></div>
@@ -625,6 +647,7 @@ $('#prof').addEventListener('click',async e=>{
   if(navigator.share)navigator.share({title:'Ziyorat AI',text:t,url}).catch(()=>{});else navigator.clipboard?.writeText(url).then(()=>toast('Havola nusxalandi'),()=>toast('Nusxa olib bo\'lmadi'));return}
  const b=e.target.closest('[data-pa],[data-rmf]');if(!b)return;
  if(b.dataset.rmf){ask('Olib tashlansinmi?','Bu oila a\'zosi endi safaringizni kuzata olmaydi.',async()=>{try{await ZA.req('/api/family/remove',{method:'POST',body:JSON.stringify({id:b.dataset.rmf})});renderProf()}catch(x){toast('Xato: '+x.message)}});return}
+ if(b.dataset.pa==='photo'){try{await ZA.setPhoto();toast('Rasm saqlandi — guruhda ko\'rinadi');renderProf()}catch(x){if(x.message!=='Rasm tanlanmadi')toast(x.message)}return}
  if(b.dataset.pa==='logout'){await ZA.logout();toast('Profildan chiqdingiz');renderProf();return}
  if(b.dataset.pa==='invite'){try{const j=await ZA.req('/api/family/invite',{method:'POST'});const url=location.origin+location.pathname.replace(/[^/]*$/,'')+'oila/?invite='+j.code;
   $('#famCode').innerHTML=`<div style="text-align:center;margin-top:14px"><div class="mut">Taklif kodi (${j.days} kun amal qiladi)</div><div style="font:700 34px Lora,serif;letter-spacing:.2em;color:light-dark(var(--em),var(--au2))">${esc(j.code)}</div><div id="famQr" style="background:#fff;border-radius:12px;padding:8px;display:inline-block;margin:8px 0"></div><div class="mut" style="word-break:break-all">${esc(url)}</div><div class="row" style="justify-content:center;margin-top:8px"><button class="btn" data-share="${esc(url)}">Yuborish</button></div></div>`;

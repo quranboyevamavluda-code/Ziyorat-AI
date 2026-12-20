@@ -27,4 +27,4 @@ function save() {
 
 const newId = (n = 16) => crypto.randomBytes(n).toString('base64url');
 
-module.exports = { db, save, newId };
+module.exports = { db, save, newId, DIR };

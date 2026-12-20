@@ -1,5 +1,5 @@
 // Ziyorat AI service worker: oflayn kesh
-const CACHE = 'ziyorat-ai-v9';
+const CACHE = 'ziyorat-ai-v10';
 const CORE = ['./', './index.html', './app.js', './auth.js', './kb.json', './logo.svg', './vendor/leaflet/leaflet.js', './vendor/leaflet/leaflet.css', './vendor/qrcode/qrcode.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

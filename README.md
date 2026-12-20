@@ -93,7 +93,8 @@ API:
 | `POST /api/groups/:id/settings` | `{radius}` — geozona radiusi (metr). **Turfirma** |
 | `GET /api/groups/:id` | Guruh a'zolarining joylashuvlari |
 | `POST /api/groups/:id/location` | `{id,name,lat,lon,sos}` — o'z joylashuvini yuborish (kirgan ziyoratchining tasdiqlangan ismi ishlatiladi) |
-| `GET/POST /api/groups/:id/messages` | Guruh xabarlari. POST — **turfirma**, Telegramga ham yuboriladi |
+| `GET/POST /api/groups/:id/messages` | Guruh chati. POST — **turfirma** yoki shu guruhdagi kirgan **ziyoratchi** (daqiqasiga 10 ta). Xabarda ism, rol, profil rasmi va (ulashilgan bo'lsa) joylashuv; Telegramga ham yuboriladi |
+| `POST /api/me/photo` · `GET /api/avatar/:id` | Profil rasmi (JPEG, 400 KB gacha; `data/avatars/`) |
 | `POST /api/groups/:id/sos-clear` | SOS qabul qilindi. **Turfirma** |
 | `POST /api/auth/start` | `{role, name, invite?, agencyCode?}` → `{code, bot}` |
 | `GET /api/auth/status?code=` | `pending` yoki `{token, user}` |

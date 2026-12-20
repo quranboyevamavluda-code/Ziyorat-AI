@@ -136,13 +136,17 @@ async function groupApi(req, res, id, sub) {
     const list = msgs.get(id) || []; msgs.set(id, list);
     if (req.method === 'GET') return send(res, 200, { id, messages: list.slice(-50) });
     if (req.method === 'POST') {
-      if (!operator()) return;
+      // Turfirma operatori yoki shu guruhdagi tasdiqlangan ziyoratchi yozadi
+      const isOp = me && me.role === 'turfirma', isMem = me && me.role === 'ziyoratchi' && me.groupId === id;
+      if (!isOp && !isMem) return send(res, 401, { error: 'Xabar yozish uchun Profilim orqali kiring' });
+      if (accounts.msgLimited(me.id)) return send(res, 429, { error: 'Juda tez yozyapsiz, biroz kuting' });
       let d; try { d = await body(req); } catch { return send(res, 400, { error: 'Noto\'g\'ri so\'rov' }); }
       const text = String(d.text || '').trim().slice(0, 1000);
       if (!text) return send(res, 400, { error: 'Xabar bo\'sh' });
-      const from = `Turfirma (${me.agency || accounts.AGENCY_NAME})`;
-      list.push({ id: now.toString(36), from, text, ts: now });
-      accounts.onGroupMessage(id, from, text);
+      const loc = isMem ? accounts.locOf(me.id) : null;
+      const m = { id: now.toString(36) + Math.random().toString(36).slice(2, 5), from: me.name, role: me.role, org: isOp ? (me.agency || accounts.AGENCY_NAME) : null, uid: me.id, photo: accounts.photoUrl(me), lat: loc ? loc.lat : null, lon: loc ? loc.lon : null, text, ts: now };
+      list.push(m);
+      accounts.onGroupMessage(id, isOp ? `${me.name} (${m.org})` : me.name, text, me);
       if (list.length > 200) list.splice(0, list.length - 200);
       return send(res, 200, { ok: true });
     }
@@ -162,7 +166,7 @@ async function groupApi(req, res, id, sub) {
     const pil = me && me.role === 'ziyoratchi' ? me : null;
     if (pil && pil.groupId !== id) pil.groupId = id;
     accounts.onLocation(pil, id, lat, lon, !!d.sos && !ack);
-    g.set(key, { id: key, uid: pil ? pil.id : undefined, name: pil ? pil.name : String(d.name || 'Ziyoratchi').slice(0, 60), role: String(d.role || '').slice(0, 20), lat, lon, sos: !!d.sos && !ack, ack, note: String(d.note || '').slice(0, 80), ts: now });
+    g.set(key, { id: key, uid: pil ? pil.id : undefined, photo: pil ? accounts.photoUrl(pil) : null, name: pil ? pil.name : String(d.name || 'Ziyoratchi').slice(0, 60), role: String(d.role || '').slice(0, 20), lat, lon, sos: !!d.sos && !ack, ack, note: String(d.note || '').slice(0, 80), ts: now });
     return send(res, 200, { ok: true });
   }
   send(res, 404, { error: 'Topilmadi' });
@@ -176,6 +180,8 @@ const server = http.createServer(async (req, res) => {
   if (p === '/api/vision' && req.method === 'POST') return vision(req, res);
   const gm = p.match(/^\/api\/groups\/([^/]+)(?:\/(location|messages|sos-clear|settings))?$/);
   if (gm) return groupApi(req, res, gm[1], gm[2]);
+  const av = p.match(/^\/api\/avatar\/([\w-]+)$/);
+  if (av && req.method === 'GET') return accounts.avatar(res, av[1]);
   if (p === '/api/near' && req.method === 'GET') {
     const lat = Number(url.searchParams.get('lat')), lon = Number(url.searchParams.get('lon'));
     if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return send(res, 400, { error: 'Joylashuv noto\'g\'ri' });

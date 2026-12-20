@@ -70,6 +70,7 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
 <span class="live off" id="conn">Ulanmoqda…</span>
 <label class="sw"><input type="checkbox" id="demo"> Demo ziyoratchilar</label>
 <a class="btn gh" href="../" style="text-decoration:none;color:#F3EEDF;border-color:rgba(232,208,138,.5);display:inline-grid;place-items:center">Ziyoratchi ilovasi</a>
+<button class="btn gh" id="photo" style="color:#F3EEDF;border-color:rgba(232,208,138,.5)">📷 Rasmim</button>
 <button class="btn gh" id="logout" hidden style="color:#F3EEDF;border-color:rgba(232,208,138,.5)">Chiqish</button>
 </header>
 
@@ -151,7 +152,7 @@ function draw(){const list=all().map((m,i)=>Object.assign({c:COLORS[i%COLORS.len
  $('#conn').textContent=online?'Server · jonli':'Server ulanmagan';$('#conn').classList.toggle('off',!online);
  $('#mapNote').textContent=window.L?'':'Xarita kutubxonasi yuklanmadi'}
 async function load(){try{const j=await api('/api/groups/'+gid);members=j.members||[];if(j.settings&&j.settings.radius&&!radBusy)radius=j.settings.radius;online=true;if(members.length!==lastN){lastN=members.length;setTimeout(fit,50)}}catch(e){online=false;members=[]}draw()}
-async function loadMsgs(){try{const j=await api('/api/groups/'+gid+'/messages');$('#hist').innerHTML=(j.messages||[]).slice().reverse().slice(0,8).map(m=>`<div class="msg"><b>${esc(m.from)}</b> <span class="mut">${new Date(m.ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</span><div>${esc(m.text)}</div></div>`).join('')}catch(e){}}
+async function loadMsgs(){try{const j=await api('/api/groups/'+gid+'/messages');$('#hist').innerHTML=(j.messages||[]).slice().reverse().slice(0,12).map(m=>`<div class="msg" style="display:flex;gap:10px;align-items:flex-start;border-left-color:${m.role==='ziyoratchi'?'var(--em)':'var(--au)'}">${ZA.avatar(m.from,m.photo,m.role||'turfirma',36)}<div style="flex:1"><b>${esc(m.from)}</b> <span class="mut">${m.role==='ziyoratchi'?'ziyoratchi':'turfirma'} · ${new Date(m.ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</span><div>${esc(m.text)}</div>${m.lat!=null?`<button class="btn gh" style="min-height:34px;padding:4px 10px;font-size:13px;margin-top:4px" data-mfly="${m.lat},${m.lon}">📍 ${fmtD(dist(KAABA,[m.lat,m.lon]))} Ka'badan</button>`:''}</div></div>`).join('')}catch(e){}}
 function fit(){const p=all().map(m=>[m.lat,m.lon]);if(map&&p.length)map.fitBounds(p.concat([KAABA]),{padding:[30,30],maxZoom:18})}
 $('#groups').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){gid=b.dataset.g;shown.clear();load().then(fit);loadMsgs()}});
 $('#fit').onclick=fit;
@@ -164,6 +165,8 @@ $('#qrClose').onclick=()=>$('#qrDlg').style.display='none';
 $('#qrCopy').onclick=()=>navigator.clipboard?.writeText($('#qrUrl').textContent).then(()=>toast('Havola nusxalandi'),()=>toast('Nusxa olib bo\'lmadi'));
 $('#logout').onclick=async()=>{await ZA.logout();gate()};
 $('#demo').onchange=()=>{if(!demo.length)seedDemo();draw();fit()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mfly]');if(b&&map){map.flyTo(b.dataset.mfly.split(',').map(Number),18);$('#map').scrollIntoView({behavior:'smooth',block:'center'})}});
+$('#photo').onclick=async()=>{try{await ZA.setPhoto();toast('Rasmingiz saqlandi — xabarlaringizda ko\'rinadi');loadMsgs()}catch(x){if(x.message!=='Rasm tanlanmadi')toast(x.message)}};
 document.addEventListener('click',async e=>{const f=e.target.closest('[data-fly]');if(f){const m=all().find(x=>x.id===f.dataset.fly);if(m&&map){map.flyTo([m.lat,m.lon],18);$('#map').scrollIntoView({behavior:'smooth',block:'center'})}}
  const a=e.target.closest('[data-ack]');if(a){const id=a.dataset.ack,d=demo.find(x=>x.id===id);if(d){d.sos=false;d.ack=1;draw();toast('Belgilandi');return}
   try{await api('/api/groups/'+gid+'/sos-clear',{method:'POST',body:JSON.stringify({id})});toast('Ziyoratchiga «yordam yo\'lda» xabari ketdi');await api('/api/groups/'+gid+'/messages',{method:'POST',body:JSON.stringify({from:'Turfirma',text:'SOS qabul qilindi, rahbaringiz yo\'lda. Turgan joyingizda kuting.'})});sent++;load();loadMsgs()}catch(x){toast('Server bilan aloqa yo\'q')}}});
