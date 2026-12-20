@@ -71,12 +71,14 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
 
 <div class="wrap">
 <aside class="side">
-<div class="card"><h2>Guruhlar</h2><div id="groups"></div></div>
+<div class="card"><h2>Guruhlar</h2><div id="groups"></div><button class="btn au" id="inv" style="width:100%;margin-top:4px">Ziyoratchini qo'shish (QR)</button></div>
+<div class="card"><h2>Geozona</h2><p class="mut" style="margin-top:0">Ziyoratchi Masjidul Haromdan shu masofadan uzoqlashsa, ogohlantirish chiqadi.</p>
+<label for="rad" class="mut">Radius: <b id="radV">1,5 km</b></label><input type="range" id="rad" min="300" max="5000" step="100" value="1500" style="width:100%;accent-color:#0B5D4B"></div>
 <div class="card pipe"><h2>Savdo voronkasi</h2><div id="pipe"></div><p class="mut">Namuna ma'lumot</p></div>
 </aside>
 
 <main>
-<div class="kpi"><div><b id="kOn">0</b>ulangan ziyoratchi</div><div class="alarm"><b id="kSos">0</b>ochiq SOS</div><div><b id="kFar">0</b>Haromdan 1 km+ uzoqda</div><div><b id="kMsg">0</b>yuborilgan xabar</div></div>
+<div class="kpi"><div><b id="kOn">0</b>ulangan ziyoratchi</div><div class="alarm"><b id="kSos">0</b>ochiq SOS</div><div style="border-color:#E67E22"><b id="kFar" style="color:#D35400">0</b>hududdan tashqarida</div><div><b id="kMsg">0</b>yuborilgan xabar</div></div>
 <div class="card" style="padding:10px"><div id="map"></div><div class="row" style="margin-top:8px"><button class="btn gh" id="fit">Hammani ko'rsatish</button><span class="mut" id="mapNote"></span></div></div>
 <div class="card"><h2>Ziyoratchilar</h2><div class="scroll"><table><thead><tr><th>Ism</th><th>Holat</th><th>Ka'badan</th><th>Oxirgi signal</th></tr></thead><tbody id="tbl"></tbody></table></div></div>
 </main>
@@ -90,9 +92,14 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
 <div id="hist"></div></div>
 </section>
 </div>
+<div id="qrDlg" role="dialog" aria-modal="true" style="position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;z-index:40;padding:16px"><div style="background:var(--card);border:2px solid var(--au);border-radius:20px;padding:22px;text-align:center;max-width:420px;width:100%">
+<h2 id="qrT" style="font-size:22px">Guruhga taklif</h2><p class="mut">Ziyoratchi telefon kamerasi bilan skanerlaydi — ilova ochiladi va guruhga qo'shiladi.</p>
+<div id="qrBox" style="background:#fff;border-radius:14px;padding:12px;display:inline-block"></div><p class="mut" id="qrUrl" style="word-break:break-all"></p>
+<div class="row" style="justify-content:center"><button class="btn gh" id="qrCopy">Havolani nusxalash</button><button class="btn" id="qrClose">Yopish</button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="../vendor/leaflet/leaflet.js"></script>
+<script src="../vendor/qrcode/qrcode.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -107,7 +114,7 @@ const ago=ts=>{const s=Math.round((Date.now()-ts)/1000);return s<45?'hozir':s<36
 const ini=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
 const COLORS=['#0B5D4B','#8E44AD','#2C7BE5','#D35400','#16A085','#7F8C8D','#B8901E'];
 const GROUPS=[{id:'12',name:'Guruh № 12',sub:'Umra · 15–24 fev · J. Karimov'},{id:'13',name:'Guruh № 13',sub:'Umra · 1–10 mar · A. Yusupov'}];
-let gid='12',members=[],online=false,sent=0,demo=[],shown=new Set();
+let gid='12',members=[],online=false,sent=0,demo=[],shown=new Set(),radius=1500,farShown=new Set(),zone=null,lastN=0;
 $('#groups').innerHTML=GROUPS.map(g=>`<button class="grp" data-g="${g.id}"><b>${g.name}</b><div class="mut">${g.sub}</div></button>`).join('');
 $('#pipe').innerHTML=[['Yangi murojaat',23],['Maslahat',14],['Hujjatlar',9],["To'lov",6],['Safarga tayyor',4]].map(([n,v])=>`<div class="r"><span>${n}</span><i style="width:${v/23*100}%"></i><b>${v}</b></div>`).join('');
 const TPL=['Bomdoddan keyin 1-darvoza oldida yig\'ilamiz','Avtobus 30 daqiqadan keyin jo\'naydi','Bugun soat 14:00 da Madinaga jo\'naymiz','Iltimos, joylashuvni ulashishni yoqib qo\'ying'];
@@ -116,24 +123,33 @@ $('#tpl').addEventListener('click',e=>{if(e.target.matches('button'))$('#mtext')
 let map=null,layer=null;
 if(window.L){map=L.map('map').setView(KAABA,16);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
  L.circle(KAABA,{radius:190,color:'#C9A227',weight:2,dashArray:'6 6',fillOpacity:.05}).addTo(map);
+ zone=L.circle(KAABA,{radius:1500,color:'#E67E22',weight:2,fill:false,dashArray:'2 6'}).bindTooltip('Geozona').addTo(map);
  L.marker(KAABA,{icon:L.divIcon({className:'',iconSize:[20,20],iconAnchor:[10,10],html:'<div style="width:20px;height:20px;background:#141414;border:3px solid #E3B341;border-radius:3px"></div>'})}).bindTooltip("Ka'ba").addTo(map);layer=L.layerGroup().addTo(map)}
 function seedDemo(){const n=['Anvar Toshev','Mavluda Qodirova','Shuhrat Aliyev','Gulnora Saidova','Bahrom Ergashev','Dilnoza Karimova'];demo=n.map((x,i)=>{const a=i*1.1,r=40+i*45;return{id:'d'+i,name:x,lat:KAABA[0]+Math.sin(a)*r/110574,lon:KAABA[1]+Math.cos(a)*r/104000,ts:Date.now()-i*40e3,sos:i===2,demo:1}})}
 function all(){return members.concat($('#demo').checked?demo:[])}
-function draw(){const list=all().map((m,i)=>Object.assign({c:COLORS[i%COLORS.length],d:dist(KAABA,[m.lat,m.lon])},m)).sort((a,b)=>b.sos-a.sos||a.d-b.d);
- $('#kOn').textContent=list.length;$('#kSos').textContent=list.filter(m=>m.sos).length;$('#kFar').textContent=list.filter(m=>m.d>1000).length;$('#kMsg').textContent=sent;
+function draw(){const list=all().map((m,i)=>Object.assign({c:COLORS[i%COLORS.length],d:dist(KAABA,[m.lat,m.lon])},m)).map(m=>Object.assign(m,{far:m.d>radius})).sort((a,b)=>b.sos-a.sos||b.far-a.far||a.d-b.d);
+ if(zone)zone.setRadius(radius);$('#rad').value=radius;$('#radV').textContent=fmtD(radius);
+ list.filter(m=>m.far&&!m.sos).forEach(m=>{if(!farShown.has(m.id)){farShown.add(m.id);toast(m.name+' hududdan chiqdi ('+fmtD(m.d)+')')}});list.filter(m=>!m.far).forEach(m=>farShown.delete(m.id));
+ $('#kOn').textContent=list.length;$('#kSos').textContent=list.filter(m=>m.sos).length;$('#kFar').textContent=list.filter(m=>m.far).length;$('#kMsg').textContent=sent;
  $$('.grp').forEach(b=>b.classList.toggle('on',b.dataset.g===gid));$('#mTo').textContent=GROUPS.find(g=>g.id===gid).name+' a\'zolariga';
- $('#tbl').innerHTML=list.length?list.map(m=>`<tr><td><b>${esc(m.name)}</b>${m.demo?' <span class="mut">demo</span>':''}</td><td>${m.sos?'<b style="color:var(--red)">SOS</b>':m.ack?'Yordam yuborildi':'Yaxshi'}</td><td>${fmtD(m.d)}</td><td>${ago(m.ts)}</td></tr>`).join(''):'<tr><td colspan="4" class="mut">Hozircha joylashuvini ulashgan ziyoratchi yo\'q. Ziyoratchi ilovasida «Guruhim → Joylashuvimni ulashish» ni yoqing yoki «Demo ziyoratchilar» ni belgilang.</td></tr>';
+ $('#tbl').innerHTML=list.length?list.map(m=>`<tr><td><b>${esc(m.name)}</b>${m.demo?' <span class="mut">demo</span>':''}</td><td>${m.sos?'<b style="color:var(--red)">SOS</b>':m.far?'<b style="color:#D35400">Hududdan tashqarida</b>':m.ack?'Yordam yuborildi':'Yaxshi'}</td><td>${fmtD(m.d)}</td><td>${ago(m.ts)}</td></tr>`).join(''):'<tr><td colspan="4" class="mut">Hozircha joylashuvini ulashgan ziyoratchi yo\'q. Ziyoratchi ilovasida «Guruhim → Joylashuvimni ulashish» ni yoqing yoki «Demo ziyoratchilar» ni belgilang.</td></tr>';
  const sos=list.filter(m=>m.sos);
  $('#sosList').innerHTML=sos.length?sos.map(m=>`<div class="sos"><b>${esc(m.name)}</b> — «Adashib qoldim»<div class="mut">${fmtD(m.d)} Ka'badan · ${ago(m.ts)}</div><div class="row" style="margin-top:8px"><button class="btn gh" data-fly="${esc(m.id)}">Xaritada</button><a class="btn gh" style="text-decoration:none;display:inline-grid;place-items:center" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lon}&travelmode=walking">Yo'l</a><button class="btn red" data-ack="${esc(m.id)}">Ko'rdim, yordam yuborildi</button></div></div>`).join(''):'<p class="mut">Ochiq SOS yo\'q</p>';
  sos.forEach(m=>{if(!shown.has(m.id)){shown.add(m.id);toast('SOS: '+m.name);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}});
- if(layer){layer.clearLayers();list.forEach(m=>L.marker([m.lat,m.lon],{zIndexOffset:m.sos?1000:0,icon:L.divIcon({className:'',iconSize:[32,32],iconAnchor:[16,16],html:`<div class="mk ${m.sos?'sos':''}" style="background:${m.c}">${esc(ini(m.name))}</div>`})}).bindTooltip(`${esc(m.name)} · ${ago(m.ts)}`).addTo(layer)._mid=m.id)}
+ if(layer){layer.clearLayers();list.forEach(m=>L.marker([m.lat,m.lon],{zIndexOffset:m.sos?1000:0,icon:L.divIcon({className:'',iconSize:[32,32],iconAnchor:[16,16],html:`<div class="mk ${m.sos?'sos':''}" style="background:${m.c};${m.far&&!m.sos?'border-color:#E67E22':''}">${esc(ini(m.name))}</div>`})}).bindTooltip(`${esc(m.name)} · ${ago(m.ts)}`).addTo(layer)._mid=m.id)}
  $('#conn').textContent=online?'Server · jonli':'Server ulanmagan';$('#conn').classList.toggle('off',!online);
  $('#mapNote').textContent=window.L?'':'Xarita kutubxonasi yuklanmadi'}
-async function load(){try{const j=await api('/api/groups/'+gid);members=j.members||[];online=true}catch(e){online=false;members=[]}draw()}
+async function load(){try{const j=await api('/api/groups/'+gid);members=j.members||[];if(j.settings&&j.settings.radius&&!radBusy)radius=j.settings.radius;online=true;if(members.length!==lastN){lastN=members.length;setTimeout(fit,50)}}catch(e){online=false;members=[]}draw()}
 async function loadMsgs(){try{const j=await api('/api/groups/'+gid+'/messages');$('#hist').innerHTML=(j.messages||[]).slice().reverse().slice(0,8).map(m=>`<div class="msg"><b>${esc(m.from)}</b> <span class="mut">${new Date(m.ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</span><div>${esc(m.text)}</div></div>`).join('')}catch(e){}}
 function fit(){const p=all().map(m=>[m.lat,m.lon]);if(map&&p.length)map.fitBounds(p.concat([KAABA]),{padding:[30,30],maxZoom:18})}
 $('#groups').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){gid=b.dataset.g;shown.clear();load().then(fit);loadMsgs()}});
 $('#fit').onclick=fit;
+let radBusy=0,radT=null;
+$('#rad').addEventListener('input',e=>{radius=+e.target.value;radBusy=1;draw();clearTimeout(radT);radT=setTimeout(async()=>{try{await api('/api/groups/'+gid+'/settings',{method:'POST',body:JSON.stringify({radius})});toast('Geozona saqlandi: '+fmtD(radius))}catch(x){}radBusy=0},500)});
+const inviteUrl=id=>new URL('../?join='+encodeURIComponent(id),location.href).href;
+$('#inv').onclick=()=>{const u=inviteUrl(gid);$('#qrUrl').textContent=u;$('#qrT').textContent=GROUPS.find(g=>g.id===gid).name+' — taklif';try{const q=qrcode(0,'M');q.addData(u);q.make();$('#qrBox').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true});const s=$('#qrBox svg');if(s){s.style.width='240px';s.style.height='auto'}}catch(x){$('#qrBox').textContent='QR yaratib bo\'lmadi'}$('#qrDlg').style.display='grid'};
+$('#qrClose').onclick=()=>$('#qrDlg').style.display='none';
+$('#qrCopy').onclick=()=>navigator.clipboard?.writeText($('#qrUrl').textContent).then(()=>toast('Havola nusxalandi'),()=>toast('Nusxa olib bo\'lmadi'));
 $('#demo').onchange=()=>{if(!demo.length)seedDemo();draw();fit()};
 document.addEventListener('click',async e=>{const f=e.target.closest('[data-fly]');if(f){const m=all().find(x=>x.id===f.dataset.fly);if(m&&map){map.flyTo([m.lat,m.lon],18);$('#map').scrollIntoView({behavior:'smooth',block:'center'})}}
  const a=e.target.closest('[data-ack]');if(a){const id=a.dataset.ack,d=demo.find(x=>x.id===id);if(d){d.sos=false;d.ack=1;draw();toast('Belgilandi');return}

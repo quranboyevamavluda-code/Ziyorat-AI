@@ -353,9 +353,10 @@ section.v{display:none;padding-top:18px}#v-bosh{padding-top:0}section.v.on{displ
 <div class="gwrap">
 <div>
 <div id="gmap" role="region" aria-label="Guruh a'zolari xaritasi"></div>
-<div class="row" style="margin-top:10px"><button class="btn gh" id="gFit">Hammani ko'rsatish</button><button class="btn gh" id="gMe">Men qayerdaman</button><span class="mut" id="gSrc"></span></div>
+<div class="row" style="margin-top:10px"><button class="btn gh" id="gFit">Hammani ko'rsatish</button><button class="btn gh" id="gMe">Men qayerdaman</button><button class="btn gh" id="gInv">Taklif QR</button><span class="mut" id="gSrc"></span></div>
 </div>
 <div>
+<div class="card" id="geoWarn" hidden style="margin-top:14px;border-color:#E67E22;background:color-mix(in srgb,#E67E22 10%,var(--card))"></div>
 <div class="card" style="margin-top:14px">
 <div class="sw"><div><b>Joylashuvimni ulashish</b><div class="mut" id="locTxt">O'chiq · faqat roziligingiz bilan</div></div><button class="tg" id="loc" role="switch" aria-checked="false" aria-label="Joylashuvni ulashish"></button></div>
 </div>
@@ -446,11 +447,12 @@ section.v{display:none;padding-top:18px}#v-bosh{padding-top:0}section.v.on{displ
 </style>
 <section class="v" id="v-ai">
 <h1 style="font-size:30px">Ziyorat AI yordamchi</h1>
-<p class="mut">Savolingizni o'zbek tilida yozing. Javoblar faqat tasdiqlangan kontentdan, manbasi bilan beriladi.</p>
+<p class="mut">Savolingizni o'zbek tilida yozing yoki 📷 tugmasi bilan arabcha yozuv, belgi, menyu yoki dori qutisini suratga oling — Claude o'qib, o'zbekchaga tarjima qiladi.</p>
 <div class="card" style="border-color:var(--au);background:var(--soft)">AI fatvo va tibbiy maslahat bermaydi. Murakkab masalalarda guruh rahbari yoki olimga murojaat qiling.</div>
 <div class="chips" id="chips"></div>
 <div class="chat" id="chat"></div>
-<form class="ask" id="askF"><input class="inp" id="askQ" placeholder="Masalan: Tavof necha aylana?" aria-label="Savol"><button class="btn au">Yuborish</button></form>
+<form class="ask" id="askF"><button type="button" class="btn gh" id="camBtn" aria-label="Rasmni tarjima qilish" title="Rasm tarjimasi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><input class="inp" id="askQ" placeholder="Savol yoki 📷 rasm" aria-label="Savol"><button class="btn au">Yuborish</button></form>
+<input type="file" id="camIn" accept="image/*" capture="environment" hidden>
 <p class="note">Prototip: javoblar oldindan yozilgan namuna bazadan. Haqiqiy versiyada RAG va til modeli ulanadi.</p>
 </section>
 
@@ -458,6 +460,7 @@ section.v{display:none;padding-top:18px}#v-bosh{padding-top:0}section.v.on{displ
 <section class="v" id="v-yordam">
 <h1 style="font-size:30px">Tezkor yordam</h1>
 <p class="mut">Arabcha iboralar, valyuta va favqulodda raqamlar.</p>
+<button class="card" data-act="cam" style="width:100%;text-align:left;cursor:pointer;display:flex;gap:12px;align-items:center;border-color:var(--au)"><span class="play" aria-hidden="true">📷</span><span><b>Kamera tarjimon</b><br><span class="mut">Arabcha yozuvni suratga oling — AI o'zbekchaga tarjima qiladi</span></span></button>
 <div class="ttl"><h2>Arabcha iboralar</h2></div>
 <p class="mut" style="margin-top:-4px">▶ tugmasini bosing — telefon iborani arabcha o'qib beradi. Sekin rejim keksalar uchun qulay.</p>
 <div class="seg" id="phSeg" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
@@ -528,6 +531,19 @@ nav.bn svg{width:24px;height:24px}
 </style>
 <nav class="bn" aria-label="Asosiy menyu"><div id="nav"></div></nav>
 <div class="dlg" id="dlg" role="dialog" aria-modal="true"><div><h3 id="dlgT" style="font-size:22px"></h3><p id="dlgB"></p><div class="row" style="justify-content:flex-end"><button class="btn gh" id="dlgNo">Bekor qilish</button><button class="btn" id="dlgOk">Tasdiqlash</button></div></div></div>
+<div class="dlg" id="joinDlg" role="dialog" aria-modal="true" aria-labelledby="joinT"><div>
+<h3 id="joinT" style="font-size:22px">Guruhga qo'shilish</h3>
+<p id="joinB" class="mut"></p>
+<label for="joinName"><b>Ismingiz</b></label>
+<input class="inp" id="joinName" autocomplete="name" placeholder="Masalan: Abdulla Rasulov" style="width:100%;margin:6px 0 10px">
+<p class="mut" style="font-size:13px">Joylashuvingiz faqat shu guruh rahbari va a'zolariga ko'rinadi. Istalgan payt o'chirishingiz mumkin.</p>
+<div class="row" style="justify-content:flex-end"><button class="btn gh" id="joinNo">Bekor qilish</button><button class="btn" id="joinOk">Qo'shilish</button></div></div></div>
+<div class="dlg" id="qrDlg" role="dialog" aria-modal="true" aria-labelledby="qrT"><div style="text-align:center">
+<h3 id="qrT" style="font-size:22px">Guruhga taklif</h3>
+<p class="mut">Telefon kamerasi bilan skanerlang — guruhga darhol qo'shiladi.</p>
+<div id="qrBox" style="background:#fff;border-radius:16px;padding:12px;display:inline-block"></div>
+<p style="word-break:break-all;font-size:13px" class="mut" id="qrUrl"></p>
+<div class="row" style="justify-content:center"><button class="btn gh" id="qrCopy">Havolani nusxalash</button><button class="btn" id="qrClose">Yopish</button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 </div>
 
@@ -552,6 +568,7 @@ section.v:not(#v-bosh)>h1{font-size:40px!important}
 @media(min-width:900px) and (max-width:1100px){.dn a{padding:8px 8px;font-size:14px}}
 </style>
 <script src="vendor/leaflet/leaflet.js"></script>
+<script src="vendor/qrcode/qrcode.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

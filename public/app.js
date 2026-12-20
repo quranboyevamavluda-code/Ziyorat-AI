@@ -31,8 +31,9 @@ $('#dnav').innerHTML=DNAV.map(([id,t])=>`<a href="#${id}" data-n="${id}">${t}</a
 $('#nav').innerHTML=TABS.map(([id,t,i])=>`<a href="#${id}" data-n="${id}">${ico(i)}<span>${t}</span></a>`).join('');
 const SUB={amal:[['umra',"Yo'riqnoma"],['hisob','GPS hisoblagich'],['duolar','Duolar']]};
 $$('nav.sub').forEach(n=>n.innerHTML=SUB[n.dataset.sub].map(([id,t])=>`<a href="#${id}" data-s="${id}">${t}</a>`).join(''));
-const TILES=[['hisob','GPS tavof','count'],['guruh','Guruh xaritasi','map'],['ai',"AI so'rash",'ai'],['duolar','Duolar','hand'],['xarita','Yaqin joylar','pin'],['yordam','Iboralar','lang'],['oila','Oilam','heart']];
-$('#tiles').innerHTML=TILES.map(([id,t,i])=>`<div class="tile" role="link" tabindex="0" data-go="${id}"><i>${ico(i)}</i>${t}</div>`).join('')+`<div class="tile sos" role="button" tabindex="0" data-act="sos"><i>${ico('sos')}</i>SOS</div>`;
+I.cam='<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>';
+const TILES=[['hisob','GPS tavof','count'],['guruh','Guruh xaritasi','map'],['ai',"AI so'rash",'ai'],['@cam','Kamera tarjima','cam'],['duolar','Duolar','hand'],['xarita','Yaqin joylar','pin'],['yordam','Iboralar','lang']];
+$('#tiles').innerHTML=TILES.map(([id,t,i])=>`<div class="tile" role="${id[0]==='@'?'button':'link'}" tabindex="0" ${id[0]==='@'?`data-act="${id.slice(1)}"`:`data-go="${id}"`}><i>${ico(i)}</i>${t}</div>`).join('')+`<div class="tile sos" role="button" tabindex="0" data-act="sos"><i>${ico('sos')}</i>SOS</div>`;
 const MENU=[['Ibodat',[['umra','book','Umra va Haj yo\'riqnomasi','Bosqichma-bosqich, progress bilan'],['hisob','count','GPS hisoblagich','Tavof va sa\'yni avtomatik sanash'],['duolar','hand','Duolar','Arabcha matn, o\'qilishi va ma\'nosi']]],
 ['Safarda',[['guruh','users','Guruhlarim','A\'zolar xaritada, xabarlar, SOS'],['ai','ai','Ziyorat AI yordamchi','Savollarga manbali javob'],['xarita','map','Joylar va yaqin atrof','Mehmonxonam, bozor va do\'konlar, ziyorat joylari'],['yordam','lang','Iboralar va tezkor yordam','Ovozli arabcha iboralar, valyuta, favqulodda raqamlar']]],
 ['Tayyorgarlik va oila',[['oqish','cap','O\'qish markazi','Darslar va test'],['oila','heart','Oila va mahalla','Kuzatuv, duo omonati, turfirmani tekshirish']]],
@@ -53,7 +54,7 @@ const isRoot=TABS.some(t=>t[0]===h)||h==='hisob'||h==='duolar';$('#back').hidden
 window.scrollTo(0,0);if(hooks[h]&&hooks[h].enter)hooks[h].enter();if(cyrOn)applyCyr()}
 addEventListener('hashchange',route);
 $('#back').onclick=()=>{location.hash=prev&&prev!==cur?prev:PARENT[cur]};
-document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;return}const a=e.target.closest('[data-act=sos]');if(a)doSOS()});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;return}const a=e.target.closest('[data-act=sos]');if(a)doSOS();const c=e.target.closest('[data-act=cam]');if(c){location.hash='ai';$('#camIn').click()}});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.tile,.fc')){e.preventDefault();e.target.click()}});
 const api=async(path,opt)=>{const r=await fetch(path,Object.assign({headers:{'content-type':'application/json'}},opt||{}));if(!r.ok)throw new Error(r.status);return r.json()};
 
@@ -167,6 +168,7 @@ $('#places').innerHTML=PL.map(([n,s,la,lo,c])=>`<div class="card pl"><span class
 const GROUPS=[{id:'12',name:'Guruh № 12',sub:'Umra · 15–24 fev',lead:'Jamshid Karimov'},{id:'13',name:'Guruh № 13',sub:'Umra · 1–10 mar',lead:'Akmal Yusupov'}];
 const COLORS=['#0B5D4B','#8E44AD','#2C7BE5','#D35400','#16A085','#C0392B','#7F8C8D','#B8901E'];
 const NAMES={'12':['Jamshid Karimov|Rahbar','Anvar Toshev','Mavluda Qodirova','Shuhrat Aliyev','Gulnora Saidova','Bahrom Ergashev','Dilnoza Karimova'],'13':['Akmal Yusupov|Rahbar','Rustam Nazarov','Feruza Hakimova','Olim Tursunov','Sevara Mirzayeva']};
+let radius=1500,geoWarned=0;
 let gid=store.get('gid','12'),gmap=null,gLayer=null,meMk=null,pollT=null,demoT=null,members=[],src='demo',sharing=false,shareWatch=null,sosOn=false;
 const myId=store.get('uid',null)||(()=>{const v='u'+Math.random().toString(36).slice(2,9);store.set('uid',v);return v})();
 function seedDemo(id){const seed=[...id].reduce((a,c)=>a+c.charCodeAt(0),0);let s=seed;const rnd=()=>(s=(s*9301+49297)%233280)/233280;
@@ -192,7 +194,7 @@ function initMap(){if(gmap||!window.L){if(!window.L)$('#gmap').innerHTML='<p sty
  L.circle(KAABA,{radius:190,color:'#C9A227',weight:2,dashArray:'6 6',fillColor:'#C9A227',fillOpacity:.06}).bindTooltip('Masjidul Harom (taxminiy chegara)').addTo(gmap);
  L.marker(KAABA,{icon:L.divIcon({className:'',iconSize:[22,22],iconAnchor:[11,11],html:'<div style="width:22px;height:22px;background:#141414;border:3px solid #E3B341;border-radius:3px"></div>'})}).bindTooltip("Ka'ba",{permanent:false}).addTo(gmap);
  gLayer=L.layerGroup().addTo(gmap)}
-async function loadGroup(){try{const j=await api('/api/groups/'+gid);if(!Array.isArray(j.members))throw 0;const mine=j.members.find(m=>m.id===myId);if(mine&&mine.ack&&sosOn){sosOn=false;toast('Rahbaringiz SOS ni ko\'rdi — yordam yo\'lda');pushMe()}
+async function loadGroup(){try{const j=await api('/api/groups/'+gid);if(!Array.isArray(j.members))throw 0;if(j.settings&&j.settings.radius)radius=j.settings.radius;checkGeo();const mine=j.members.find(m=>m.id===myId);if(mine&&mine.ack&&sosOn){sosOn=false;toast('Rahbaringiz SOS ni ko\'rdi — yordam yo\'lda');pushMe()}
   if(j.members.some(m=>m.id!==myId)){src='server';members=j.members.map((m,i)=>Object.assign({color:COLORS[i%COLORS.length]},m));clearInterval(demoT);demoT=null;drawMembers();return}throw 0}
  catch(e){if(src!=='demo'||!members.length){src='demo';members=seedDemo(gid)}if(!demoT)demoT=setInterval(demoTick,3000);drawMembers()}}
 function fitAll(){if(!gmap)return;const pts=members.map(m=>[m.lat,m.lon]);const me=myPos();if(me)pts.push(me);if(pts.length)gmap.fitBounds(pts,{padding:[30,30],maxZoom:18})}
@@ -201,9 +203,24 @@ function demoMe(){const p=ll(-34,22,KAABA);G.me=p;store.set('mypos',p)}
 function setShare(on){sharing=on;$('#loc').setAttribute('aria-checked',on);
  if(on){$('#locTxt').textContent='Yoqiq · guruhingiz ko\'radi, 24 soatdan keyin o\'chadi';
   if('geolocation' in navigator){try{shareWatch=navigator.geolocation.watchPosition(p=>{G.me=[p.coords.latitude,p.coords.longitude];store.set('mypos',G.me);drawMembers();pushMe()},()=>{if(!myPos())demoMe();$('#locTxt').textContent='GPS ruxsati yo\'q — demo joylashuv ishlatilmoqda';drawMembers()},{enableHighAccuracy:true,maximumAge:5000,timeout:20000})}catch(e){demoMe()}}else demoMe();
-  pushMe()}
+  pushMe();checkGeo()}
  else{$('#locTxt').textContent='O\'chiq · faqat roziligingiz bilan';if(shareWatch!=null){try{navigator.geolocation.clearWatch(shareWatch)}catch(e){}shareWatch=null}}
  drawMembers();if(cyrOn)applyCyr()}
+function checkGeo(){const me=myPos(),w=$('#geoWarn');if(!me||!sharing){w.hidden=true;return}const d=dist(KAABA,me);
+ if(d>radius){w.hidden=false;w.innerHTML=`<b>Guruh hududidan uzoqlashdingiz</b><div class="mut">Masjidul Haromdan ${fmtD(d)} · ruxsat etilgan hudud ${fmtD(radius)}. Rahbaringiz buni ko'radi. Adashgan bo'lsangiz — SOS.</div>`;if(Date.now()-geoWarned>600000){geoWarned=Date.now();toast('Guruh hududidan uzoqlashdingiz');try{navigator.vibrate&&navigator.vibrate([150,80,150])}catch(e){}}}else w.hidden=true;if(cyrOn)applyCyr()}
+function inviteUrl(id){return location.origin+location.pathname+'?join='+encodeURIComponent(id)}
+function showQR(id){const u=inviteUrl(id);$('#qrUrl').textContent=u;$('#qrT').textContent=(GROUPS.find(g=>g.id===id)||{name:'Guruh'}).name+' — taklif';
+ try{const q=qrcode(0,'M');q.addData(u);q.make();$('#qrBox').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true});const s=$('#qrBox svg');if(s){s.style.width='min(60vw,240px)';s.style.height='auto'}}catch(e){$('#qrBox').textContent='QR yaratib bo\'lmadi'}
+ $('#qrDlg').classList.add('on')}
+$('#qrClose').onclick=()=>$('#qrDlg').classList.remove('on');
+$('#qrCopy').onclick=()=>navigator.clipboard?.writeText($('#qrUrl').textContent).then(()=>toast('Havola nusxalandi'),()=>toast('Nusxa olib bo\'lmadi'));
+$('#gInv').onclick=()=>showQR(gid);
+function handleJoin(){let id=null;try{id=new URLSearchParams(location.search).get('join')}catch(e){}if(!id||!/^[\w-]{1,32}$/.test(id))return;
+ if(!GROUPS.some(g=>g.id===id))GROUPS.push({id,name:'Guruh № '+id,sub:'Taklif orqali',lead:''});
+ $('#joinB').textContent=`Siz «${(GROUPS.find(g=>g.id===id)).name}» guruhiga taklif qilindingiz.`;$('#joinName').value=store.get('myname','');$('#joinDlg').classList.add('on');setTimeout(()=>$('#joinName').focus(),50);
+ const clean=()=>{try{history.replaceState(null,'',location.pathname+'#guruh')}catch(e){}};
+ $('#joinNo').onclick=()=>{$('#joinDlg').classList.remove('on');clean()};
+ $('#joinOk').onclick=()=>{const n=$('#joinName').value.trim();if(!n){$('#joinName').focus();return}store.set('myname',n);gid=id;store.set('gid',id);members=[];src='';$('#joinDlg').classList.remove('on');clean();location.hash='guruh';route();setShare(true);toast(`${n}, guruhga qo'shildingiz`)}}
 function doSOS(){ask('SOS yuborilsinmi?','Guruh rahbari va oilangizga «Adashib qoldim» xabari joylashuvingiz bilan yuboriladi. Joylashuv ulashish avtomatik yoqiladi.',()=>{sosOn=true;if(!sharing)setShare(true);if(!myPos())demoMe();pushMe();drawMembers();toast(src==='server'?'SOS rahbaringizga yuborildi':'Demo: SOS yuborildi deb ko\'rsatildi');if(location.hash!=='#guruh')location.hash='guruh'})}
 $('#gsel').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;gid=b.dataset.g;store.set('gid',gid);members=[];src='';drawGroupSel();loadGroup().then(fitAll);loadMsgs()});
 $('#mems').addEventListener('click',e=>{const r=e.target.closest('[data-m],[data-me]');if(!r||!gmap)return;let p;if(r.dataset.me)p=myPos();else{const m=members.find(x=>x.id===r.dataset.m);p=m&&[m.lat,m.lon];gLayer.eachLayer(l=>{if(l._mid===r.dataset.m)setTimeout(()=>l.openTooltip(),400)})}if(p){gmap.flyTo(p,18);$('#gmap').scrollIntoView({behavior:'smooth',block:'center'})}else toast('Joylashuv noma\'lum')});
@@ -315,6 +332,14 @@ async function say(q){const c=$('#chat');c.insertAdjacentHTML('beforeend',`<div 
  const t=$('#typing');t.removeAttribute('id');t.innerHTML=html;if(cyrOn)applyCyr();t.scrollIntoView({block:'nearest',behavior:'smooth'})}
 $('#chat').innerHTML='<div class="bub ai">Assalomu alaykum! Men Ziyorat AI — Haj va Umra bo\'yicha yordamchingizman. Amallar, duolar, safar va xavfsizlik haqida so\'rang.</div>';
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)say(b.dataset.q)});
+$('#camBtn').onclick=()=>$('#camIn').click();
+function shrink(file){return new Promise((ok,fail)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const m=1280,k=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.82))};img.onerror=()=>{URL.revokeObjectURL(u);fail()};img.src=u})}
+$('#camIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;let data;try{data=await shrink(f)}catch(x){toast('Rasmni o\'qib bo\'lmadi');return}
+ const c=$('#chat');c.insertAdjacentHTML('beforeend',`<div class="bub me"><img src="${data}" alt="Yuborilgan rasm" style="max-width:100%;border-radius:10px;display:block"><div style="margin-top:6px">Shu rasmni tarjima qiling</div></div>`);
+ c.insertAdjacentHTML('beforeend','<div class="bub ai" id="typing"><span class="mut">Ziyorat AI rasmni o\'qimoqda…</span></div>');$('#typing').scrollIntoView({block:'nearest',behavior:'smooth'});
+ let html;try{const j=await api('/api/vision',{method:'POST',body:JSON.stringify({image:data,mime:'image/jpeg',note:$('#askQ').value.trim()})});if(!j.reply)throw 0;html=`${md(j.reply)}<small>Claude AI · rasm tarjimasi</small>`}
+ catch(x){html='Rasm tarjimasi uchun internet va AI server kerak. Server ulanganda Claude rasmdagi yozuvni o\'qib, o\'zbekchaga tarjima qiladi.<small>Oflayn rejim</small>'}
+ const t=$('#typing');t.removeAttribute('id');t.innerHTML=html;if(cyrOn)applyCyr();t.scrollIntoView({block:'nearest',behavior:'smooth'})});
 $('#askF').addEventListener('submit',e=>{e.preventDefault();const q=$('#askQ').value.trim();if(!q)return;$('#askQ').value='';say(q)});
 
 /* iboralar, valyuta, favqulodda */
@@ -366,5 +391,5 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
 $('#btnInstall').onclick=async()=>{if(deferred){deferred.prompt();deferred=null}else{location.hash='sozlama';toast('Brauzer menyusidan «Bosh ekranga qo\'shish»ni tanlang')}};
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 
-drawSteps();drawC();drawR();drawD();drawO();calcJ();drawP();drawQ();drawZ();drawPh();fx();drawPT();drawNear();route();
+drawSteps();drawC();drawR();drawD();drawO();calcJ();drawP();drawQ();drawZ();drawPh();fx();drawPT();drawNear();route();handleJoin();
 }

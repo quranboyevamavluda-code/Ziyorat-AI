@@ -15,6 +15,9 @@ Loyiha ikki ilovadan iborat:
 | **Ziyorat AI yordamchi** | Claude API asosida o'zbek tilida savol-javob. Javoblar tasdiqlangan bilimlar bazasiga (`public/kb.json`) tayanadi va manba ko'rsatiladi. Internet yo'q bo'lsa — oflayn baza. |
 | **GPS hisoblagich** | Tavof aylanalarini Ka'ba atrofidagi burchak harakati bo'yicha, sa'y qatnovlarini Safo–Marva o'qi bo'yicha avtomatik sanaydi. Demo simulyatsiya rejimi bor. |
 | **Guruhlarim** | Guruh a'zolarining joylashuvi xaritada (Leaflet + OpenStreetMap), masofa, oxirgi ko'rilgan vaqt, SOS. |
+| **QR orqali qo'shilish** | Turfirma QR kod ko'rsatadi → ziyoratchi skanerlaydi → ismini yozadi → guruhga qo'shiladi va xaritada paydo bo'ladi. |
+| **Kamera tarjimon** | Arabcha yozuv, belgi, menyu yoki dori qutisini suratga olish → Claude (vision) o'qib, o'zbekchaga tarjima qiladi va ma'nosini tushuntiradi. |
+| **Geozona** | Turfirma radiusni belgilaydi; ziyoratchi undan chiqsa, uning telefonida va turfirma panelida ogohlantirish. |
 | **Umra va Haj yo'riqnomasi** | Bosqichma-bosqich, progress qurilmada saqlanadi. |
 | **Duolar, arabcha iboralar** | Arabcha matn, o'qilishi, ma'nosi. 18 ta ibora (salomlashish, taksi, savdo, yordam) ▶ tugmasi bilan arabcha ovozda o'qiladi, sekin rejim bor. |
 | **Mehmonxona yaqinida** | Bozorlar, savdo markazlari, tilla bozori, avtomobil bozori, dorixona, oshxona, valyuta ayirboshlash, shifoxona — OpenStreetMap (Overpass) dan masofa bilan; piyoda yo'l. |
@@ -59,6 +62,8 @@ API:
 |---|---|
 | `GET /api/health` | Server va AI holati |
 | `POST /api/chat` | `{messages:[{role,content}]}` → Claude javobi `{reply}` |
+| `POST /api/vision` | `{image: base64, mime}` → rasmdagi yozuv tarjimasi `{reply}` |
+| `POST /api/groups/:id/settings` | `{radius}` — geozona radiusi (metr) |
 | `GET /api/groups/:id` | Guruh a'zolarining joylashuvlari |
 | `POST /api/groups/:id/location` | `{id,name,lat,lon,sos}` — o'z joylashuvini yuborish |
 | `GET/POST /api/groups/:id/messages` | Guruh xabarlari (turfirma yuboradi, ziyoratchi ko'radi) |
@@ -70,10 +75,11 @@ API kaliti brauzerga hech qachon berilmaydi. AI so'rovlari IP bo'yicha cheklanga
 
 1. **Bosh sahifa** — kompyuterda veb-sayt, telefonda ilova ko'rinishi.
 2. **Ziyorat AI** → «Tavof necha aylana?» — Claude o'zbekcha, manba bilan javob beradi.
-3. **Amallar → GPS hisoblagich** → «Demo: simulyatsiya» — aylanalar avtomatik sanaladi, sxemada harakat izi.
-4. **Guruhim** — a'zolar xaritada; «Joylashuvimni ulashish» → SOS — a'zo ro'yxatida va xaritada qizil belgi.
-5. Ikkinchi oynada **/turfirma/** — SOS darhol ko'rinadi → «Ko'rdim, yordam yuborildi» → ziyoratchi telefonida «yordam yo'lda» xabari; turfirma guruhga xabar yuboradi.
-6. Telefonda «Bosh ekranga qo'shish» → internetni o'chirib, ilova ishlashini ko'rsatish.
+3. **Kamera tarjimon** — arabcha belgini suratga olish → o'zbekcha tarjima.
+4. **Amallar → GPS hisoblagich** → «Demo: simulyatsiya» — aylanalar avtomatik sanaladi, sxemada harakat izi.
+5. **Turfirma paneli → «Ziyoratchini qo'shish (QR)»** — mentor telefoni bilan skanerlaydi va guruhga qo'shiladi, xaritada paydo bo'ladi. **Guruhim** — a'zolar xaritada; «Joylashuvimni ulashish» → SOS — a'zo ro'yxatida va xaritada qizil belgi.
+6. Ikkinchi oynada **/turfirma/** — SOS darhol ko'rinadi → «Ko'rdim, yordam yuborildi» → ziyoratchi telefonida «yordam yo'lda» xabari; turfirma guruhga xabar yuboradi.
+7. Telefonda «Bosh ekranga qo'shish» → internetni o'chirib, ilova ishlashini ko'rsatish.
 
 Ikki telefonda bir vaqtda ochib, ikkalasida joylashuvni ulashsangiz, bir-birini xaritada jonli ko'radi (server orqali).
 
@@ -101,4 +107,4 @@ server {
 
 ## Litsenziya
 
-Leaflet — BSD-2-Clause (`public/vendor/leaflet/LICENSE`). Xarita ma'lumotlari © OpenStreetMap hissadorlari.
+Leaflet — BSD-2-Clause (`public/vendor/leaflet/LICENSE`). qrcode-generator — MIT (Kazuhiko Arase). Xarita ma'lumotlari © OpenStreetMap hissadorlari.
