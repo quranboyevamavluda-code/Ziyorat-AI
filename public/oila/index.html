@@ -49,9 +49,11 @@ header .btn.gh{color:#F3EEDF;border-color:rgba(232,208,138,.5)}
 <button class="btn gh" id="out" hidden>Chiqish</button>
 </header>
 <div class="wrap" id="app"><div class="card mut">Yuklanmoqda…</div></div>
+<div id="toast" role="status" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#06392E;color:#F3EEDF;border:1px solid #C9A227;padding:10px 16px;border-radius:12px;z-index:99;display:none;max-width:90vw"></div>
 
 <script src="../vendor/qrcode/qrcode.js"></script>
 <script src="../auth.js"></script>
+<script src="../call.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=ZA.esc;
@@ -79,6 +81,7 @@ async function load(){
  $('#app').innerHTML=`<div class="hero"><h1>${esc(p.name)}</h1><p>${last?esc(last.t):'Safar hali boshlanmagan'}${p.groupId?' · guruh № '+esc(p.groupId):''}</p></div>${st}
  ${l?`<div class="row" style="margin:-4px 0 14px"><a class="btn gh" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lon}">Xaritada ko'rish</a></div>`:''}
  <div class="card"><h2 style="font-size:20px;margin-bottom:12px">Safar bosqichlari</h2><ul class="tl">${j.stages.map(s=>`<li class="${s.done?'d':''}"><b>${esc(s.t)}</b><div class="mut">${s.done?'Bajarildi':'Kutilmoqda'}</div></li>`).join('')}</ul></div>
+ <div class="card"><b>Qo'ng'iroq qilish</b><p class="mut" style="margin:4px 0 12px">SIM karta shart emas — internet orqali, bepul.</p><div class="row"><button class="btn" data-oc="a" style="flex:1;min-height:56px;background:#1E8449">📞 Ovozli</button><button class="btn" data-oc="v" style="flex:1;min-height:56px">🎥 Video</button></div><button class="btn gh" data-oc="all" style="width:100%;margin-top:8px" hidden>👨‍👩‍👧 Hammamiz birga</button></div>
  <div class="card"><b>Telegram bildirishnomalari</b><p class="mut" style="margin:4px 0 0">Yangi bosqich va SOS xabarlari Telegram botga darhol keladi. Botda /holat — qisqa holat, /maslahat — foydali maslahat.</p></div>
  <p class="mut" id="status">Har 15 soniyada yangilanadi</p>`;
 }
@@ -88,9 +91,12 @@ async function start(){
  if(!m)return showLogin();
  if(m.offline){$('#app').innerHTML='<div class="card">Server bilan aloqa yo\'q. Keyinroq qayta oching.</div>';return}
  if(m.user.role!=='oila'){$('#app').innerHTML=`<div class="card"><b>${esc(m.user.name)}</b><p class="mut">Siz ${esc(m.user.roleName)} sifatida kirgansiz. Oila sahifasi uchun oila a'zosi sifatida kiring.</p><div class="row"><a class="btn gh" href="${m.user.role==='turfirma'?'../turfirma/':'../#profil'}">Mening sahifam</a><button class="btn" id="sw">Oila a'zosi sifatida kirish</button></div></div>`;$('#sw').onclick=async()=>{await ZA.logout();showLogin()};return}
- $('#out').hidden=false;await load();clearInterval(timer);timer=setInterval(load,15000);
+ $('#out').hidden=false;window.ZACall&&ZACall.connect();await load();clearInterval(timer);timer=setInterval(load,15000);
 }
-$('#out').onclick=async()=>{clearInterval(timer);await ZA.logout();showLogin()};
+$('#out').onclick=async()=>{clearInterval(timer);window.ZACall&&ZACall.disconnect();await ZA.logout();showLogin()};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-oc]');if(!b||!window.ZACall)return;let l=[];try{l=await ZACall.contacts()}catch(x){return}
+ const p=l.find(c=>c.group==='yaqin');if(b.dataset.oc==='all')return ZACall.start(l.map(c=>c.id),false,{name:'Hammamiz',role:'oila'});if(!p)return;ZACall.start([p.id],b.dataset.oc==='v',p)});
+if(window.ZACall)ZACall.onSos=()=>load();
 start();
 }
 </script>

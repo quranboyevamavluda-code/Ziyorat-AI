@@ -34,6 +34,8 @@ Hamma profillarga kirish **Telegram bot orqali** tasdiqlanadi (parolsiz, telefon
 | **Profillar** | Ziyoratchi, oila a'zosi, turfirma operatori. Kirish Telegram bot orqali: ilova kod beradi → botda «Raqamni ulashish» → ilova avtomatik kiradi. |
 | **Oila kuzatuvi** | Ziyoratchi taklif kodi/QR beradi (7 kun, bir martalik). Oila a'zosi `/oila/` da bosqichlar, SOS va ulashilgan joylashuvni ko'radi; ziyoratchi ruxsatni istalgan vaqtda olib tashlaydi. |
 | **Telegram bot** | Kirishni tasdiqlash; guruh xabarlari ziyoratchilarga; SOS — oila va operatorlarga; yangi bosqich — oilaga; har kuni 08:00 (Toshkent) maslahat. Buyruqlar: `/maslahat`, `/holat`, `/obuna`, `/yordam`. |
+| **Qo'ng'iroqlar (SIM kartasiz)** | Ilova ichida ovozli va video qo'ng'iroq (WebRTC): ziyoratchi ↔ oila, guruh a'zolari, turfirma. «Oilam bilan birga» — bir vaqtda 4 kishigacha; qo'ng'iroq paytida «Qo'shish». Kiruvchi qo'ng'iroq ekrani katta «Qabul qilish / Rad etish» tugmalari bilan; oflayn odamga Telegramga xabar boradi. |
+| **SOS ovozli ogohlantirish** | SOS bosilganda guruhdoshlar, oila va turfirma telefonida sirena, titrash va «Qo'ng'iroq qilish / Xaritada» ekrani. |
 | **Oila va mahalla** | Oilam kuzatuvi, duo omonati, turfirmani tekshirish, safar jamg'armasi. |
 | **Qulaylik** | Kirill/lotin yozuvi, keksalar uchun katta shrift, qorong'i rejim. |
 
@@ -60,6 +62,9 @@ Kalit bo'lmasa ham ilova ishlaydi: AI oflayn bazadan javob beradi, guruh xaritas
 | `AGENCY_CODE` | Turfirma operatorlari panelga kirish kodi | `NUR-SAFAR-2026` |
 | `AGENCY_NAME` | Turfirma nomi (xabarlarda ko'rinadi) | `Nur Safar` |
 | `DATA_DIR` | Profillar saqlanadigan papka (`db.json`) | `data/` |
+| `TURN_URLS`, `TURN_USER`, `TURN_PASS` | Qo'ng'iroqlar uchun TURN server (mobil tarmoqlarda shart). `STUN_URLS` — ixtiyoriy | Google STUN |
+
+> Qo'ng'iroqlar faqat **HTTPS** (yoki localhost) da ishlaydi — mikrofon va kamera brauzer talabi. nginx orqasida SSE uchun `proxy_buffering off;` qo'shing.
 
 ### Telegram botni ulash
 
@@ -94,6 +99,8 @@ API:
 | `GET /api/groups/:id` | Guruh a'zolarining joylashuvlari |
 | `POST /api/groups/:id/location` | `{id,name,lat,lon,sos}` — o'z joylashuvini yuborish (kirgan ziyoratchining tasdiqlangan ismi ishlatiladi) |
 | `GET/POST /api/groups/:id/messages` | Guruh chati. POST — **turfirma** yoki shu guruhdagi kirgan **ziyoratchi** (daqiqasiga 10 ta). Xabarda ism, rol, profil rasmi va (ulashilgan bo'lsa) joylashuv; Telegramga ham yuboriladi |
+| `GET /api/rtc/events?t=` | SSE: kiruvchi qo'ng'iroq, signal (SDP/ICE), SOS |
+| `GET /api/rtc/contacts` · `POST /api/rtc/call\|join\|decline\|signal\|invite\|leave` | Qo'ng'iroq signalizatsiyasi (`server/rtc.js`). Kim kimga qo'ng'iroq qila olishi serverda tekshiriladi |
 | `POST /api/me/photo` · `GET /api/avatar/:id` | Profil rasmi (JPEG, 400 KB gacha; `data/avatars/`) |
 | `POST /api/groups/:id/sos-clear` | SOS qabul qilindi. **Turfirma** |
 | `POST /api/auth/start` | `{role, name, invite?, agencyCode?}` → `{code, bot}` |

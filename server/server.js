@@ -20,6 +20,8 @@ const API_VERSION = process.env.ANTHROPIC_VERSION || '2026-10-21';
 const PUBLIC = path.join(__dirname, '..', 'public');
 const accounts = require('./accounts');
 const { near } = require('./near');
+const rtc = require('./rtc');
+rtc.setPhotoUrl(accounts.photoUrl);
 const KB = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'kb.json'), 'utf8'));
 
 const SYSTEM = `Sen "Ziyorat AI" — O'zbekistonlik Haj va Umra ziyoratchilari uchun yordamchisan.
@@ -180,6 +182,7 @@ const server = http.createServer(async (req, res) => {
   if (p === '/api/vision' && req.method === 'POST') return vision(req, res);
   const gm = p.match(/^\/api\/groups\/([^/]+)(?:\/(location|messages|sos-clear|settings))?$/);
   if (gm) return groupApi(req, res, gm[1], gm[2]);
+  if (p.startsWith('/api/rtc/')) return rtc.handle(req, res, p, url, { send, body, userFrom: accounts.userFrom });
   const av = p.match(/^\/api\/avatar\/([\w-]+)$/);
   if (av && req.method === 'GET') return accounts.avatar(res, av[1]);
   if (p === '/api/near' && req.method === 'GET') {

@@ -63,6 +63,7 @@ function onLocation(user, gid, lat, lon, sos) {
   const prev = lastLoc.get(user.id);
   lastLoc.set(user.id, { lat, lon, ts: Date.now(), sos, groupId: gid });
   if (sos && !(prev && prev.sos)) {
+    require('./rtc').sos(user, lat, lon);
     const map = `https://maps.google.com/?q=${lat},${lon}`;
     notifyAll(familyOf(user.id), `🆘 <b>${esc(user.name)}</b> «Adashib qoldim» signalini yubordi. Turfirma xabardor qilindi.\n<a href="${map}">Joylashuv</a>`);
     notifyAll(operators(), `🆘 SOS: <b>${esc(user.name)}</b> (guruh № ${esc(gid)})\n<a href="${map}">Xaritada ochish</a>`);

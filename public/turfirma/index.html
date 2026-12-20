@@ -109,6 +109,7 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
 <script src="../vendor/leaflet/leaflet.js"></script>
 <script src="../vendor/qrcode/qrcode.js"></script>
 <script src="../auth.js"></script>
+<script src="../call.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -116,7 +117,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',3000)};
 const api=async(p,o)=>{const hd={'content-type':'application/json'},tk=ZA.token();if(tk)hd.authorization='Bearer '+tk;const r=await fetch(p,Object.assign({headers:hd},o||{}));if(r.status===401){gate();throw new Error(401)}if(!r.ok)throw new Error(r.status);return r.json()};
 function gate(){$('#gate').style.display='grid';$('#logout').hidden=true;ZA.loginBox($('#gateBox'),{role:'turfirma',fields:['agencyCode'],intro:'Panel faqat turfirma xodimlari uchun. Turfirma kodi va Telegram orqali tasdiqlang.',onDone:u=>{$('#gate').style.display='none';who(u);toast('Xush kelibsiz, '+u.name)}})}
-function who(u){$('#opName').textContent=(u.agency?'"'+u.agency+'" · ':'')+u.name;$('#logout').hidden=false}
+function who(u){window.ZACall&&ZACall.connect();$('#opName').textContent=(u.agency?'"'+u.agency+'" · ':'')+u.name;$('#logout').hidden=false}
 ZA.me().then(m=>{if(m&&m.offline)return;if(!m||m.user.role!=='turfirma')gate();else who(m.user)});
 const KAABA=[21.422487,39.826206];
 const xy=(a,b)=>[(b[1]-a[1])*111320*Math.cos(a[0]*Math.PI/180),(b[0]-a[0])*110574];
@@ -146,7 +147,7 @@ function draw(){const list=all().map((m,i)=>Object.assign({c:COLORS[i%COLORS.len
  $$('.grp').forEach(b=>b.classList.toggle('on',b.dataset.g===gid));$('#mTo').textContent=GROUPS.find(g=>g.id===gid).name+' a\'zolariga';
  $('#tbl').innerHTML=list.length?list.map(m=>`<tr><td><b>${esc(m.name)}</b>${m.demo?' <span class="mut">demo</span>':''}${m.note?`<div class="mut">“${esc(m.note)}”</div>`:''}</td><td>${m.sos?'<b style="color:var(--red)">SOS</b>':m.far?'<b style="color:#D35400">Hududdan tashqarida</b>':m.ack?'Yordam yuborildi':'Yaxshi'}</td><td>${fmtD(m.d)}</td><td>${ago(m.ts)}</td></tr>`).join(''):'<tr><td colspan="4" class="mut">Hozircha joylashuvini ulashgan ziyoratchi yo\'q. Ziyoratchi ilovasida «Guruhim → Joylashuvimni ulashish» ni yoqing yoki «Demo ziyoratchilar» ni belgilang.</td></tr>';
  const sos=list.filter(m=>m.sos);
- $('#sosList').innerHTML=sos.length?sos.map(m=>`<div class="sos"><b>${esc(m.name)}</b> — «Adashib qoldim»${m.note?`<div class="mut">“${esc(m.note)}”</div>`:''}<div class="mut">${fmtD(m.d)} Ka'badan · ${ago(m.ts)}</div><div class="row" style="margin-top:8px"><button class="btn gh" data-fly="${esc(m.id)}">Xaritada</button><a class="btn gh" style="text-decoration:none;display:inline-grid;place-items:center" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lon}&travelmode=walking">Yo'l</a><button class="btn red" data-ack="${esc(m.id)}">Ko'rdim, yordam yuborildi</button></div></div>`).join(''):'<p class="mut">Ochiq SOS yo\'q</p>';
+ $('#sosList').innerHTML=sos.length?sos.map(m=>`<div class="sos"><b>${esc(m.name)}</b> — «Adashib qoldim»${m.note?`<div class="mut">“${esc(m.note)}”</div>`:''}<div class="mut">${fmtD(m.d)} Ka'badan · ${ago(m.ts)}</div><div class="row" style="margin-top:8px"><button class="btn gh" data-fly="${esc(m.id)}">Xaritada</button><a class="btn gh" style="text-decoration:none;display:inline-grid;place-items:center" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lon}&travelmode=walking">Yo'l</a>${m.uid?`<button class="btn" style="background:#1E8449" data-pcall="${esc(m.uid)}" data-pname="${esc(m.name)}">📞 Qo'ng'iroq</button>`:''}<button class="btn red" data-ack="${esc(m.id)}">Ko'rdim, yordam yuborildi</button></div></div>`).join(''):'<p class="mut">Ochiq SOS yo\'q</p>';
  sos.forEach(m=>{if(!shown.has(m.id)){shown.add(m.id);toast('SOS: '+m.name);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}});
  if(layer){layer.clearLayers();list.forEach(m=>L.marker([m.lat,m.lon],{zIndexOffset:m.sos?1000:0,icon:L.divIcon({className:'',iconSize:[32,32],iconAnchor:[16,16],html:`<div class="mk ${m.sos?'sos':''}" style="background:${m.c};${m.far&&!m.sos?'border-color:#E67E22':''}">${esc(ini(m.name))}</div>`})}).bindTooltip(`${esc(m.name)} · ${ago(m.ts)}`).addTo(layer)._mid=m.id)}
  $('#conn').textContent=online?'Server · jonli':'Server ulanmagan';$('#conn').classList.toggle('off',!online);
@@ -163,7 +164,9 @@ $('#inv').onclick=()=>{const u=inviteUrl(gid);$('#qrUrl').textContent=u;$('#qrT'
 $('#banInv').onclick=()=>$('#inv').click();$('#banMsg').onclick=()=>{$('#mtext').focus();$('#mtext').scrollIntoView({behavior:'smooth',block:'center'})};
 $('#qrClose').onclick=()=>$('#qrDlg').style.display='none';
 $('#qrCopy').onclick=()=>navigator.clipboard?.writeText($('#qrUrl').textContent).then(()=>toast('Havola nusxalandi'),()=>toast('Nusxa olib bo\'lmadi'));
-$('#logout').onclick=async()=>{await ZA.logout();gate()};
+$('#logout').onclick=async()=>{window.ZACall&&ZACall.disconnect();await ZA.logout();gate()};
+if(window.ZACall)ZACall.onSosMap=m=>{if(map){map.flyTo([m.lat,m.lon],18);$('#map').scrollIntoView({behavior:'smooth',block:'center'})}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pcall]');if(b&&window.ZACall)ZACall.start([b.dataset.pcall],false,{name:b.dataset.pname,role:'ziyoratchi'})});
 $('#demo').onchange=()=>{if(!demo.length)seedDemo();draw();fit()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mfly]');if(b&&map){map.flyTo(b.dataset.mfly.split(',').map(Number),18);$('#map').scrollIntoView({behavior:'smooth',block:'center'})}});
 $('#photo').onclick=async()=>{try{await ZA.setPhoto();toast('Rasmingiz saqlandi — xabarlaringizda ko\'rinadi');loadMsgs()}catch(x){if(x.message!=='Rasm tanlanmadi')toast(x.message)}};

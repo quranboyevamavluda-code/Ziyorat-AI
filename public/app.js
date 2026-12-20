@@ -25,7 +25,7 @@ const ico=(n,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="n
 
 /* nav */
 const TABS=[['bosh','Bosh','home'],['umra','Amallar','book'],['ai','Ziyorat AI','ai'],['guruh','Guruhim','users'],['yana','Yana','grid']];
-const PARENT={bosh:'bosh',umra:'umra',hisob:'umra',duolar:'umra',ai:'ai',guruh:'guruh',yana:'yana',xarita:'yana',yordam:'yana',oqish:'yana',oila:'yana',sozlama:'yana',profil:'yana',qibla:'umra'};
+const PARENT={bosh:'bosh',umra:'umra',hisob:'umra',duolar:'umra',ai:'ai',guruh:'guruh',yana:'yana',xarita:'yana',yordam:'yana',oqish:'yana',oila:'yana',sozlama:'yana',profil:'yana',qibla:'umra',aloqa:'guruh'};
 const DNAV=[['bosh','Bosh sahifa'],['umra','Amallar'],['ai','Ziyorat AI'],['guruh','Guruhlarim'],['xarita','Joylar'],['oqish',"O'qish"],['oila','Oila'],['yordam','Iboralar'],['yana','Barchasi']];
 $('#dnav').innerHTML=DNAV.map(([id,t])=>`<a href="#${id}" data-n="${id}">${t}</a>`).join('');
 $('#nav').innerHTML=TABS.map(([id,t,i])=>`<a href="#${id}" data-n="${id}">${ico(i)}<span>${t}</span></a>`).join('');
@@ -35,7 +35,7 @@ I.cam='<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>';
 const TILES=[['hisob','GPS tavof','count'],['guruh','Guruh xaritasi','map'],['ai',"AI so'rash",'ai'],['qibla','Qibla','compass'],['duolar','Duolar','hand'],['xarita','Yaqin joylar','pin'],['yordam','Iboralar','lang']];
 $('#tiles').innerHTML=TILES.map(([id,t,i])=>`<div class="tile" role="${id[0]==='@'?'button':'link'}" tabindex="0" ${id[0]==='@'?`data-act="${id.slice(1)}"`:`data-go="${id}"`}><i>${ico(i)}</i>${t}</div>`).join('')+`<div class="tile sos" role="button" tabindex="0" data-act="sos"><i>${ico('sos')}</i>SOS</div>`;
 const MENU=[['Ibodat',[['umra','book','Umra va Haj yo\'riqnomasi','Bosqichma-bosqich, progress bilan'],['qibla','compass','Qibla','Ka\'ba tomonini kompas bilan topish'],['hisob','count','GPS hisoblagich','Tavof va sa\'yni avtomatik sanash'],['duolar','hand','Duolar','Arabcha matn, o\'qilishi va ma\'nosi']]],
-['Safarda',[['guruh','users','Guruhlarim','A\'zolar xaritada, xabarlar, SOS'],['ai','ai','Ziyorat AI yordamchi','Savollarga manbali javob'],['xarita','map','Joylar va yo\'l','Ilova ichidagi xarita: mehmonxona, bozor, masjid, taksi kartasi'],['yordam','lang','Iboralar va tezkor yordam','Ovozli arabcha iboralar, valyuta, favqulodda raqamlar']]],
+['Safarda',[['guruh','users','Guruhlarim','A\'zolar xaritada, xabarlar, SOS'],['aloqa','phone','Qo\'ng\'iroqlar','Oila va guruh bilan internet orqali — SIM karta shart emas'],['ai','ai','Ziyorat AI yordamchi','Savollarga manbali javob'],['xarita','map','Joylar va yo\'l','Ilova ichidagi xarita: mehmonxona, bozor, masjid, taksi kartasi'],['yordam','lang','Iboralar va tezkor yordam','Ovozli arabcha iboralar, valyuta, favqulodda raqamlar']]],
 ['Tayyorgarlik va oila',[['oqish','cap','O\'qish markazi','Darslar va test'],['oila','heart','Oila va mahalla','Kuzatuv, duo omonati, turfirmani tekshirish']]],
 ['Ilova',[['profil','users','Profilim','Telegram orqali kirish, oila a\'zolari, safar bosqichlari'],['sozlama','grid','Sozlamalar','Kirill yozuvi, katta shrift, o\'rnatish']]]];
 $('#menu').innerHTML=MENU.map(([g,items])=>`<h3>${g}</h3>`+items.map(([id,i,t,d])=>`<a class="mi" href="#${id}"><i>${ico(i)}</i><span><b>${t}</b><small>${d}</small></span>›</a>`).join('')).join('');
@@ -488,6 +488,7 @@ const ACT=[[/tavof|aylan/i,[['hisob','GPS hisoblagichni ochish']],["Sa'y qanday 
 [/ravza|nusuk|ruxsat/i,[['xarita','Ravza vaqtimni saqlash']],[]],
 [/haj|arafot|mino|muzdalifa|jamarot/i,[['umra','Haj bosqichlari']],["Arafot kuni nima qilinadi?"]],
 [/pul|valyuta|riyol|kurs|dollar/i,[['yordam','Valyuta kalkulyatori']],[]],
+[/qo.?ng.?iroq|telefon|gaplash|video/i,[['aloqa','Qo\'ng\'iroqlar']],[]],
 [/shifokor|kasal|911|997|tez yordam/i,[['yordam','Favqulodda raqamlar']],[]],
 [/mehmonxona|bozor|do.?kon|tilla/i,[['xarita','Yaqin joylar']],[]]];
 function aiExtras(q){const m=ACT.find(([r])=>r.test(q));if(!m)return'';const [,acts,fu]=m;
@@ -628,7 +629,7 @@ async function renderProf(){const el=$('#prof');el.innerHTML='<div class="card m
  if(!m){el.innerHTML=`<div class="card"><h2 style="font-size:22px;margin-bottom:4px">Ziyoratchi sifatida kirish</h2><div id="profLogin"></div></div>
 <div class="card"><b>Oila a'zosimisiz?</b><p class="mut" style="margin:4px 0 10px">Yaqiningiz safarini kuzatish uchun alohida sahifa. Ziyoratchidan taklif kodini oling.</p>${linkBtn('oila/','Oila sahifasiga o\'tish')}</div>
 <div class="card"><b>Turfirma operatorimisiz?</b><p class="mut" style="margin:4px 0 10px">Guruhlar, SOS va xabarlar paneli.</p>${linkBtn('turfirma/','Turfirma paneli')}</div>`;
-  ZA.loginBox($('#profLogin'),{role:'ziyoratchi',values:{name:store.get('myname','')},onDone:u=>{store.set('myname',u.name);syncGroup();toast('Xush kelibsiz, '+u.name);renderProf()}});if(cyrOn)applyCyr();return}
+  ZA.loginBox($('#profLogin'),{role:'ziyoratchi',values:{name:store.get('myname','')},onDone:u=>{store.set('myname',u.name);syncGroup();window.ZACall&&ZACall.connect();toast('Xush kelibsiz, '+u.name);renderProf()}});if(cyrOn)applyCyr();return}
  const u=m.user;
  if(u.role!=='ziyoratchi'){el.innerHTML=`<div class="card"><b>${esc(u.name)}</b><p class="mut" style="margin:4px 0 10px">Siz ${esc(u.roleName)} sifatida kirgansiz.</p><div class="row">${linkBtn(u.role==='oila'?'oila/':'turfirma/',u.role==='oila'?'Oila sahifasi':'Turfirma paneli')}<button class="btn gh" data-pa="logout">Chiqish</button></div></div>`;return}
  store.set('myname',u.name);
@@ -637,7 +638,7 @@ async function renderProf(){const el=$('#prof');el.innerHTML='<div class="card m
 <div class="card">${m.stages.map(([k,t])=>`<label class="chk"><input type="checkbox" data-st="${k}" ${m.done.includes(k)?'checked':''}><span>${t}</span></label>`).join('')}<p class="note">Belgilagan bosqichingiz oila a'zolaringizga Telegram orqali darhol yuboriladi.</p></div>
 <div class="ttl"><h2>Oila a'zolari</h2></div>
 <div class="card">${m.family.length?m.family.map(f=>`<div class="row" style="justify-content:space-between;min-height:48px"><span>${esc(f.name)}</span><button class="btn gh" data-rmf="${esc(f.id)}">Olib tashlash</button></div>`).join(''):'<p class="mut" style="margin:0">Hali hech kim ulanmagan.</p>'}
-<button class="btn au" data-pa="invite" style="width:100%;margin-top:12px">Oila a'zosini taklif qilish</button><div id="famCode"></div>
+<div class="row" style="margin-top:12px"><button class="btn au" data-pa="invite" style="flex:1">Oila a'zosini taklif qilish</button>${m.family.length?'<a class="btn" href="#aloqa" style="flex:1;text-decoration:none;display:inline-grid;place-items:center">📞 Oilamga qo\'ng\'iroq</a>':''}</div><div id="famCode"></div>
 <p class="note">Oila a'zosi safar bosqichlaringizni, SOS va siz ulashgan joylashuvni ko'radi. Ruxsatni istalgan vaqtda olib tashlashingiz mumkin.</p></div>
 <div class="card"><b>Telegram bot</b><p class="mut" style="margin:4px 0 0">Guruh xabarlari, SOS javobi va har kuni ertalab foydali maslahat botga keladi. Botda /maslahat, /holat, /yordam; kundalik xabarlarni o'chirish — /obuna.</p></div>
 <button class="btn gh" data-pa="logout" style="width:100%">Chiqish</button>`;if(cyrOn)applyCyr()}
@@ -648,7 +649,7 @@ $('#prof').addEventListener('click',async e=>{
  const b=e.target.closest('[data-pa],[data-rmf]');if(!b)return;
  if(b.dataset.rmf){ask('Olib tashlansinmi?','Bu oila a\'zosi endi safaringizni kuzata olmaydi.',async()=>{try{await ZA.req('/api/family/remove',{method:'POST',body:JSON.stringify({id:b.dataset.rmf})});renderProf()}catch(x){toast('Xato: '+x.message)}});return}
  if(b.dataset.pa==='photo'){try{await ZA.setPhoto();toast('Rasm saqlandi — guruhda ko\'rinadi');renderProf()}catch(x){if(x.message!=='Rasm tanlanmadi')toast(x.message)}return}
- if(b.dataset.pa==='logout'){await ZA.logout();toast('Profildan chiqdingiz');renderProf();return}
+ if(b.dataset.pa==='logout'){window.ZACall&&ZACall.disconnect();await ZA.logout();toast('Profildan chiqdingiz');renderProf();return}
  if(b.dataset.pa==='invite'){try{const j=await ZA.req('/api/family/invite',{method:'POST'});const url=location.origin+location.pathname.replace(/[^/]*$/,'')+'oila/?invite='+j.code;
   $('#famCode').innerHTML=`<div style="text-align:center;margin-top:14px"><div class="mut">Taklif kodi (${j.days} kun amal qiladi)</div><div style="font:700 34px Lora,serif;letter-spacing:.2em;color:light-dark(var(--em),var(--au2))">${esc(j.code)}</div><div id="famQr" style="background:#fff;border-radius:12px;padding:8px;display:inline-block;margin:8px 0"></div><div class="mut" style="word-break:break-all">${esc(url)}</div><div class="row" style="justify-content:center;margin-top:8px"><button class="btn" data-share="${esc(url)}">Yuborish</button></div></div>`;
   try{const q=qrcode(0,'M');q.addData(url);q.make();$('#famQr').innerHTML=q.createSvgTag({cellSize:4,margin:1,scalable:true});const sv=$('#famQr svg');if(sv){sv.style.width='170px';sv.style.height='auto'}}catch(x){}}catch(x){toast('Xato: '+x.message)}}});
@@ -682,5 +683,23 @@ $('#qStart').onclick=qStart;
 hooks.qibla={enter(){drawQb()},leave(){if(qListen){removeEventListener(qListen,onOri);qListen=null;qHead=null}}};
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-audio]');if(!b)return;toast('Audio tez orada qo\'shiladi');const m=b.parentElement.querySelector('[data-audio-msg]');if(m){m.textContent='Audio tez orada — hozircha matnni o\'qing';m.style.color='var(--au)'}});
+/* Qo'ng'iroqlar: oila, guruh va turfirma bilan internet orqali (WebRTC, call.js) */
+I.phone='<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/>';
+const CG=[['yaqin','Yaqinim'],['oila','Oilam'],['turfirma','Turfirma va rahbar'],['guruh','Guruh a\'zolari']];
+let aloqaList=[],aloqaT=null;
+async function renderAloqa(){const el=$('#aloqaL');
+ if(!window.ZACall){el.innerHTML='<div class="card">Qo\'ng\'iroq moduli yuklanmadi.</div>';return}
+ if(!ZA.token()){el.innerHTML=`<div class="card"><b style="font-size:1.1em">Qo'ng'iroq qilish uchun kiring</b><p class="mut">Telegram orqali 1 daqiqada kirasiz. Shundan keyin oilangiz va guruhingiz shu yerda ko'rinadi.</p><a class="btn au" href="#profil" style="text-decoration:none;display:inline-grid;place-items:center">Profilim orqali kirish</a></div>`;return}
+ if(!aloqaList.length)el.innerHTML='<p class="mut">Yuklanmoqda…</p>';
+ try{aloqaList=await ZACall.contacts()}catch(e){el.innerHTML=`<div class="card">${esc(e.message)}</div>`;return}
+ const fam=aloqaList.filter(c=>c.group==='oila');
+ el.innerHTML=(fam.length>1?`<button class="btn au callall" data-callall>${ico('users',26)} Oilam bilan birga gaplashish <small>(${fam.length} kishi)</small></button>`:'')+
+ CG.map(([g,t])=>{const l=aloqaList.filter(c=>c.group===g);return l.length?`<div class="ttl"><h2>${t}</h2></div><div class="card">${l.map(c=>`<div class="crow">${ZA.avatar(c.name,c.photo,c.role,54)}<div style="flex:1;min-width:0"><b>${esc(c.name)}</b><div class="mut"><span class="odot${c.online?' on':''}"></span>${c.online?'Onlayn':'Oflayn — Telegramga xabar boradi'}</div></div><button class="cbtn" data-call="${esc(c.id)}" aria-label="${esc(c.name)}ga ovozli qo'ng'iroq">${ico('phone',26)}</button><button class="cbtn v" data-vcall="${esc(c.id)}" aria-label="${esc(c.name)}ga video qo'ng'iroq">🎥</button></div>`).join('')}</div>`:''}).join('')
+ ||`<div class="card"><b>Hali hech kim yo'q</b><p class="mut" style="margin-bottom:0">Oila a'zolaringizni <a href="#profil">Profilim</a> → «Oila a'zosini taklif qilish» orqali ulang. Guruh a'zolari va turfirma ilovaga kirgach shu yerda ko'rinadi.</p></div>`;if(cyrOn)applyCyr()}
+$('#aloqaL').addEventListener('click',e=>{const a=e.target.closest('[data-call],[data-vcall]');if(a){const id=a.dataset.call||a.dataset.vcall,c=aloqaList.find(x=>x.id===id);ZACall.start([id],!!a.dataset.vcall,c);return}
+ if(e.target.closest('[data-callall]')){const fam=aloqaList.filter(c=>c.group==='oila');ZACall.start(fam.map(c=>c.id),false,{name:'Oilam',role:'oila'})}});
+hooks.aloqa={enter(){renderAloqa();clearInterval(aloqaT);aloqaT=setInterval(renderAloqa,15000)},leave(){clearInterval(aloqaT)}};
+if(window.ZACall)ZACall.onSosMap=m=>{location.hash='guruh';setTimeout(()=>{if(gmap&&m.lat!=null){gmap.flyTo([m.lat,m.lon],18);$('#gmap').scrollIntoView({behavior:'smooth',block:'center'})}},700)};
+
 drawSteps();drawC();drawR();drawD();drawO();calcJ();drawP();drawQ();drawZ();drawPh();fx();drawPT();drawNear();route();handleJoin();
 }

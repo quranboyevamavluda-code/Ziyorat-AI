@@ -475,7 +475,7 @@ section.v{display:none;padding-top:18px}#v-bosh{padding-top:0}section.v.on{displ
 </div>
 <div class="card"><div class="ttl" style="margin:0 0 6px"><h2 style="font-size:19px">A'zolar</h2><span class="tag" id="mCount"></span></div><div id="mems"></div></div>
 <div class="sosw"><button class="sosbig" id="sos" aria-label="SOS — adashib qoldim">SOS</button><b>Adashib qoldim</b><span class="mut" style="font-size:14px">Rahbar va oilangizga joylashuvingiz bilan xabar boradi</span>
-<a class="btn gh" id="callLead" href="tel:+998901234567" style="text-decoration:none;display:inline-grid;place-items:center;margin-top:6px">Rahbarga qo'ng'iroq</a><span class="mut" style="font-size:13px">+998 90 123 45 67</span></div>
+<div class="row" style="justify-content:center;margin-top:6px"><a class="btn au" href="#aloqa" style="text-decoration:none;display:inline-grid;place-items:center">📞 Ilova orqali qo'ng'iroq</a><a class="btn gh" id="callLead" href="tel:+998901234567" style="text-decoration:none;display:inline-grid;place-items:center">Rahbarga (SIM)</a></div><span class="mut" style="font-size:13px">+998 90 123 45 67</span></div>
 </div>
 </div>
 <div class="ttl"><h2>Guruh xabarlari</h2></div>
@@ -662,6 +662,22 @@ section.v{display:none;padding-top:18px}#v-bosh{padding-top:0}section.v.on{displ
 <div id="prof"></div>
 </section>
 
+<!-- ALOQA -->
+<style>
+.crow{display:flex;gap:12px;align-items:center;min-height:72px;border-bottom:1px solid var(--line)}.crow:last-child{border-bottom:0}
+.cbtn{width:54px;height:54px;border-radius:50%;border:0;flex:none;display:grid;place-items:center;background:#1E8449;color:#fff;font-size:22px;cursor:pointer}
+.cbtn.v{background:var(--em2);border:2px solid var(--au)}
+.odot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#95A5A6;margin-right:6px}.odot.on{background:#2ECC71;box-shadow:0 0 0 3px rgba(46,204,113,.25)}
+.callall{width:100%;min-height:64px;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 4px}.callall small{font-weight:600;opacity:.8}
+.alh{background:linear-gradient(120deg,#06392E,#0E6B57);color:#F3EEDF;border-radius:20px;padding:18px;margin:12px 0;border:1px solid rgba(232,208,138,.35)}.alh b{font:700 20px Lora,serif;color:#fff}.alh p{margin:6px 0 0;color:#BFD3CA}
+</style>
+<section class="v" id="v-aloqa">
+<h1 style="font-size:30px">Qo'ng'iroqlar</h1>
+<div class="alh"><b>SIM karta shart emas</b><p>Saudiyada ham internet orqali oilangiz, guruhingiz va turfirma bilan bepul gaplashing. Yashil tugma — ovozli, 🎥 — video. Qo'ng'iroq paytida «Qo'shish» tugmasi bilan oilaning boshqa a'zolarini ham ulash mumkin.</p></div>
+<div id="aloqaL"></div>
+<p class="note">Qo'ng'iroq ikkala telefonda ham internet bo'lganda ishlaydi. Oflayn odamga Telegram orqali «sizga qo'ng'iroq qilishyapti» xabari boradi.</p>
+</section>
+
 <!-- SOZLAMA -->
 <section class="v" id="v-sozlama">
 <h1 style="font-size:30px">Sozlamalar</h1>
@@ -750,6 +766,7 @@ section.v:not(#v-bosh)>h1{font-size:40px!important}
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/qrcode/qrcode.js"></script>
 <script src="auth.js"></script>
+<script src="call.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
