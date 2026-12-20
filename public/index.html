@@ -444,7 +444,7 @@ section.v{display:none;padding-top:18px}#v-bosh{padding-top:0}section.v.on{displ
 <p class="mut">O'zbekistonda qolgan yaqinlar va safarga tayyorlanayotganlar uchun.</p>
 
 <div class="ttl"><h2>Oilam kuzatuvi</h2><span class="tag">Rozilik bilan</span></div>
-<div class="card"><ul class="tl" id="tl"></ul><p class="note">Ziyoratchi ruxsat bergan bosqichlargina ko'rinadi. Namuna.</p></div>
+<div class="card"><ul class="tl" id="tl"></ul><p class="note" id="tlNote">Ziyoratchi ruxsat bergan bosqichlargina ko'rinadi. Namuna — <a href="#profil">Profilim</a> orqali kirsangiz, haqiqiy bosqichlaringiz ko'rinadi.</p></div>
 
 <div class="ttl"><h2>Duo omonati</h2></div>
 <div class="card">
@@ -558,6 +558,13 @@ section.v{display:none;padding-top:18px}#v-bosh{padding-top:0}section.v.on{displ
 <div id="menu" class="mgrp"></div>
 </section>
 
+<!-- PROFIL -->
+<section class="v" id="v-profil">
+<h1 style="font-size:30px">Profilim</h1>
+<p class="mut">Ziyoratchi, oila a'zosi va turfirma — har biri uchun alohida profil.</p>
+<div id="prof"></div>
+</section>
+
 <!-- SOZLAMA -->
 <section class="v" id="v-sozlama">
 <h1 style="font-size:30px">Sozlamalar</h1>
@@ -638,6 +645,7 @@ section.v:not(#v-bosh)>h1{font-size:40px!important}
 </style>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/qrcode/qrcode.js"></script>
+<script src="auth.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

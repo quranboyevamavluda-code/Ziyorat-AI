@@ -2,9 +2,12 @@
 
 **Haj va Umra ziyoratchilari uchun o'zbek tilidagi AI yordamchi.** Veb-sayt sifatida ochiladi, telefonda esa ilova (PWA) sifatida o'rnatiladi va internetsiz ham ishlaydi.
 
-Loyiha ikki ilovadan iborat:
-- **Ziyoratchi ilovasi** — `/` (faqat ziyoratchilar uchun)
+Loyiha uch profil va uch sahifadan iborat:
+- **Ziyoratchi ilovasi** — `/` (profil: `#profil`)
+- **Oila sahifasi** — `/oila/` (ziyoratchi taklif qilgan yaqinlar: safar bosqichlari, SOS, joylashuv)
 - **Turfirma paneli** — `/turfirma/` (faqat turfirma operatorlari uchun: guruh xaritasi, SOS qabul qilish, guruhga xabar)
+
+Hamma profillarga kirish **Telegram bot orqali** tasdiqlanadi (parolsiz, telefon raqami bilan). Bot guruh xabarlari, SOS, safar bosqichlari va kundalik foydali maslahatlarni ham yuboradi.
 
 ![Ziyorat AI logotipi](public/logo.svg)
 
@@ -24,6 +27,9 @@ Loyiha ikki ilovadan iborat:
 | **Joylar va ziyoratlar** | Mehmonxonam, uchrashuv nuqtasi, Makka va Madina ziyorat joylari, Nusuk havolasi. |
 | **Namoz vaqtlari** | Makka/Madina uchun Umm al-Qura usulida hisoblanadi, keyingi namozgacha vaqt. |
 | **Tezkor yordam** | So'm / riyol / dollar kalkulyatori, Saudiyadagi favqulodda raqamlar. |
+| **Profillar** | Ziyoratchi, oila a'zosi, turfirma operatori. Kirish Telegram bot orqali: ilova kod beradi → botda «Raqamni ulashish» → ilova avtomatik kiradi. |
+| **Oila kuzatuvi** | Ziyoratchi taklif kodi/QR beradi (7 kun, bir martalik). Oila a'zosi `/oila/` da bosqichlar, SOS va ulashilgan joylashuvni ko'radi; ziyoratchi ruxsatni istalgan vaqtda olib tashlaydi. |
+| **Telegram bot** | Kirishni tasdiqlash; guruh xabarlari ziyoratchilarga; SOS — oila va operatorlarga; yangi bosqich — oilaga; har kuni 08:00 (Toshkent) maslahat. Buyruqlar: `/maslahat`, `/holat`, `/obuna`, `/yordam`. |
 | **Oila va mahalla** | Oilam kuzatuvi, duo omonati, turfirmani tekshirish, safar jamg'armasi. |
 | **Qulaylik** | Kirill/lotin yozuvi, keksalar uchun katta shrift, qorong'i rejim. |
 
@@ -46,15 +52,32 @@ Kalit bo'lmasa ham ilova ishlaydi: AI oflayn bazadan javob beradi, guruh xaritas
 | `ANTHROPIC_API_KEY` | Claude API kaliti (faqat serverda saqlanadi) | — |
 | `ANTHROPIC_MODEL` | Model | `claude-sonnet-5-5` |
 | `PORT` | Server porti | `3000` |
+| `TELEGRAM_BOT_TOKEN` | @BotFather dan olingan bot tokeni. Bo'lmasa — demo tasdiqlash tugmasi chiqadi | — |
+| `AGENCY_CODE` | Turfirma operatorlari panelga kirish kodi | `NUR-SAFAR-2026` |
+| `AGENCY_NAME` | Turfirma nomi (xabarlarda ko'rinadi) | `Nur Safar` |
+| `DATA_DIR` | Profillar saqlanadigan papka (`db.json`) | `data/` |
+
+### Telegram botni ulash
+
+1. Telegramda **@BotFather** → `/newbot` → nom va username bering → tokenni oling.
+2. Tokenni `.env` ga yozing: `TELEGRAM_BOT_TOKEN=...` va serverni qayta ishga tushiring.
+3. Konsolda `Telegram bot: @username` chiqadi. Bot long polling bilan ishlaydi — webhook yoki HTTPS kerak emas.
 
 ## Arxitektura
 
 ```
-public/            Ziyoratchi ilovasi (PWA): index.html, app.js, kb.json, sw.js, manifest, ikonkalar
-  turfirma/        Turfirma paneli (alohida ilova)
+public/            Ziyoratchi ilovasi (PWA): index.html, app.js, auth.js, kb.json, sw.js, manifest, ikonkalar
+  auth.js          Umumiy kirish moduli (3 sahifada ishlatiladi): Telegram tasdiqlash oynasi, token
+  oila/            Oila a'zosi sahifasi
+  turfirma/        Turfirma paneli (alohida ilova, kirish talab qilinadi)
   vendor/leaflet/  Xarita kutubxonasi (oflayn ishlash uchun ichida)
 server/server.js   Node.js server: statik fayllar + API
+server/accounts.js Profillar, sessiyalar, ruxsatlar, bot buyruqlari, bildirishnomalar
+server/telegram.js Telegram Bot API (long polling, paketsiz)
+server/store.js    JSON fayl ombori (data/db.json)
 ```
+
+Kirish oqimi: `POST /api/auth/start` → bir martalik kod va `t.me/<bot>?start=<kod>` havolasi → foydalanuvchi botda o'z raqamini ulashadi (bot faqat egasining kontaktini qabul qiladi) → ilova `GET /api/auth/status` orqali 30 kunlik token oladi.
 
 API:
 
@@ -63,13 +86,20 @@ API:
 | `GET /api/health` | Server va AI holati |
 | `POST /api/chat` | `{messages:[{role,content}]}` → Claude javobi `{reply}` |
 | `POST /api/vision` | `{image: base64, mime}` → rasmdagi yozuv tarjimasi `{reply}` |
-| `POST /api/groups/:id/settings` | `{radius}` — geozona radiusi (metr) |
+| `POST /api/groups/:id/settings` | `{radius}` — geozona radiusi (metr). **Turfirma** |
 | `GET /api/groups/:id` | Guruh a'zolarining joylashuvlari |
-| `POST /api/groups/:id/location` | `{id,name,lat,lon,sos}` — o'z joylashuvini yuborish |
-| `GET/POST /api/groups/:id/messages` | Guruh xabarlari (turfirma yuboradi, ziyoratchi ko'radi) |
-| `POST /api/groups/:id/sos-clear` | Turfirma SOS ni qabul qilganini belgilaydi |
+| `POST /api/groups/:id/location` | `{id,name,lat,lon,sos}` — o'z joylashuvini yuborish (kirgan ziyoratchining tasdiqlangan ismi ishlatiladi) |
+| `GET/POST /api/groups/:id/messages` | Guruh xabarlari. POST — **turfirma**, Telegramga ham yuboriladi |
+| `POST /api/groups/:id/sos-clear` | SOS qabul qilindi. **Turfirma** |
+| `POST /api/auth/start` | `{role, name, invite?, agencyCode?}` → `{code, bot}` |
+| `GET /api/auth/status?code=` | `pending` yoki `{token, user}` |
+| `POST /api/auth/demo-confirm` | Faqat bot sozlanmaganda: tasdiqlashni taqlid qiladi |
+| `POST /api/auth/logout` · `GET /api/me` | Chiqish · joriy profil |
+| `POST /api/me/group` · `POST /api/me/stage` | Ziyoratchi: guruhni bog'lash · safar bosqichini belgilash |
+| `POST /api/family/invite` · `POST /api/family/remove` | Ziyoratchi: oila taklif kodi · ruxsatni olib tashlash |
+| `GET /api/family` | Oila a'zosi: ziyoratchi bosqichlari, SOS, joylashuv |
 
-API kaliti brauzerga hech qachon berilmaydi. AI so'rovlari IP bo'yicha cheklangan (daqiqasiga 20 ta).
+Token `Authorization: Bearer <token>` sarlavhasida yuboriladi. API kaliti brauzerga hech qachon berilmaydi. AI so'rovlari IP bo'yicha cheklangan (daqiqasiga 20 ta), kirish so'rovlari — daqiqasiga 10 ta.
 
 ## Hakaton demo ssenariysi (3 daqiqa)
 

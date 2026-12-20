@@ -65,11 +65,12 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
 <body>
 <header>
 <img src="../icon.svg" alt="">
-<div><b>Ziyorat <span class="aiw">AI</span> · Turfirma</b><small>"Nur Safar" MChJ · operator paneli (demo)</small></div>
+<div><b>Ziyorat <span class="aiw">AI</span> · Turfirma</b><small id="opName">Operator paneli</small></div>
 <span class="sp"></span>
 <span class="live off" id="conn">Ulanmoqda…</span>
 <label class="sw"><input type="checkbox" id="demo"> Demo ziyoratchilar</label>
 <a class="btn gh" href="../" style="text-decoration:none;color:#F3EEDF;border-color:rgba(232,208,138,.5);display:inline-grid;place-items:center">Ziyoratchi ilovasi</a>
+<button class="btn gh" id="logout" hidden style="color:#F3EEDF;border-color:rgba(232,208,138,.5)">Chiqish</button>
 </header>
 
 <div class="wrap">
@@ -101,15 +102,21 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
 <div id="qrBox" style="background:#fff;border-radius:14px;padding:12px;display:inline-block"></div><p class="mut" id="qrUrl" style="word-break:break-all"></p>
 <div class="row" style="justify-content:center"><button class="btn gh" id="qrCopy">Havolani nusxalash</button><button class="btn" id="qrClose">Yopish</button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT" style="position:fixed;inset:0;background:rgba(2,23,18,.82);display:none;place-items:center;z-index:50;padding:16px;overflow:auto"><div style="background:var(--card);border:2px solid var(--au);border-radius:20px;padding:22px;max-width:440px;width:100%">
+<h2 id="gateT" style="font-size:22px">Turfirma operatori sifatida kirish</h2><div id="gateBox"></div></div></div>
 
 <script src="../vendor/leaflet/leaflet.js"></script>
 <script src="../vendor/qrcode/qrcode.js"></script>
+<script src="../auth.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',3000)};
-const api=async(p,o)=>{const r=await fetch(p,Object.assign({headers:{'content-type':'application/json'}},o||{}));if(!r.ok)throw new Error(r.status);return r.json()};
+const api=async(p,o)=>{const hd={'content-type':'application/json'},tk=ZA.token();if(tk)hd.authorization='Bearer '+tk;const r=await fetch(p,Object.assign({headers:hd},o||{}));if(r.status===401){gate();throw new Error(401)}if(!r.ok)throw new Error(r.status);return r.json()};
+function gate(){$('#gate').style.display='grid';$('#logout').hidden=true;ZA.loginBox($('#gateBox'),{role:'turfirma',fields:['agencyCode'],intro:'Panel faqat turfirma xodimlari uchun. Turfirma kodi va Telegram orqali tasdiqlang.',onDone:u=>{$('#gate').style.display='none';who(u);toast('Xush kelibsiz, '+u.name)}})}
+function who(u){$('#opName').textContent=(u.agency?'"'+u.agency+'" · ':'')+u.name;$('#logout').hidden=false}
+ZA.me().then(m=>{if(m&&m.offline)return;if(!m||m.user.role!=='turfirma')gate();else who(m.user)});
 const KAABA=[21.422487,39.826206];
 const xy=(a,b)=>[(b[1]-a[1])*111320*Math.cos(a[0]*Math.PI/180),(b[0]-a[0])*110574];
 const dist=(a,b)=>Math.hypot(...xy(a,b));
@@ -155,12 +162,13 @@ $('#inv').onclick=()=>{const u=inviteUrl(gid);$('#qrUrl').textContent=u;$('#qrT'
 $('#banInv').onclick=()=>$('#inv').click();$('#banMsg').onclick=()=>{$('#mtext').focus();$('#mtext').scrollIntoView({behavior:'smooth',block:'center'})};
 $('#qrClose').onclick=()=>$('#qrDlg').style.display='none';
 $('#qrCopy').onclick=()=>navigator.clipboard?.writeText($('#qrUrl').textContent).then(()=>toast('Havola nusxalandi'),()=>toast('Nusxa olib bo\'lmadi'));
+$('#logout').onclick=async()=>{await ZA.logout();gate()};
 $('#demo').onchange=()=>{if(!demo.length)seedDemo();draw();fit()};
 document.addEventListener('click',async e=>{const f=e.target.closest('[data-fly]');if(f){const m=all().find(x=>x.id===f.dataset.fly);if(m&&map){map.flyTo([m.lat,m.lon],18);$('#map').scrollIntoView({behavior:'smooth',block:'center'})}}
  const a=e.target.closest('[data-ack]');if(a){const id=a.dataset.ack,d=demo.find(x=>x.id===id);if(d){d.sos=false;d.ack=1;draw();toast('Belgilandi');return}
   try{await api('/api/groups/'+gid+'/sos-clear',{method:'POST',body:JSON.stringify({id})});toast('Ziyoratchiga «yordam yo\'lda» xabari ketdi');await api('/api/groups/'+gid+'/messages',{method:'POST',body:JSON.stringify({from:'Turfirma',text:'SOS qabul qilindi, rahbaringiz yo\'lda. Turgan joyingizda kuting.'})});sent++;load();loadMsgs()}catch(x){toast('Server bilan aloqa yo\'q')}}});
 $('#mf').addEventListener('submit',async e=>{e.preventDefault();const t=$('#mtext').value.trim();if(!t)return;
- try{await api('/api/groups/'+gid+'/messages',{method:'POST',body:JSON.stringify({from:'Turfirma (Nur Safar)',text:t})});sent++;$('#mtext').value='';toast('Xabar guruhga yuborildi');loadMsgs();draw()}catch(x){toast('Server bilan aloqa yo\'q — xabar yuborilmadi')}});
+ try{await api('/api/groups/'+gid+'/messages',{method:'POST',body:JSON.stringify({from:'Turfirma (Nur Safar)',text:t})});sent++;$('#mtext').value='';toast('Xabar guruhga yuborildi');loadMsgs();draw()}catch(x){if(x.message!=='401')toast('Server bilan aloqa yo\'q — xabar yuborilmadi')}});
 load().then(fit);loadMsgs();setInterval(()=>{load();loadMsgs()},4000);
 }
 </script>

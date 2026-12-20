@@ -25,7 +25,7 @@ const ico=(n,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="n
 
 /* nav */
 const TABS=[['bosh','Bosh','home'],['umra','Amallar','book'],['ai','Ziyorat AI','ai'],['guruh','Guruhim','users'],['yana','Yana','grid']];
-const PARENT={bosh:'bosh',umra:'umra',hisob:'umra',duolar:'umra',ai:'ai',guruh:'guruh',yana:'yana',xarita:'yana',yordam:'yana',oqish:'yana',oila:'yana',sozlama:'yana'};
+const PARENT={bosh:'bosh',umra:'umra',hisob:'umra',duolar:'umra',ai:'ai',guruh:'guruh',yana:'yana',xarita:'yana',yordam:'yana',oqish:'yana',oila:'yana',sozlama:'yana',profil:'yana'};
 const DNAV=[['bosh','Bosh sahifa'],['umra','Amallar'],['ai','Ziyorat AI'],['guruh','Guruhlarim'],['xarita','Joylar'],['oqish',"O'qish"],['oila','Oila'],['yordam','Iboralar'],['yana','Barchasi']];
 $('#dnav').innerHTML=DNAV.map(([id,t])=>`<a href="#${id}" data-n="${id}">${t}</a>`).join('');
 $('#nav').innerHTML=TABS.map(([id,t,i])=>`<a href="#${id}" data-n="${id}">${ico(i)}<span>${t}</span></a>`).join('');
@@ -37,7 +37,7 @@ $('#tiles').innerHTML=TILES.map(([id,t,i])=>`<div class="tile" role="${id[0]==='
 const MENU=[['Ibodat',[['umra','book','Umra va Haj yo\'riqnomasi','Bosqichma-bosqich, progress bilan'],['hisob','count','GPS hisoblagich','Tavof va sa\'yni avtomatik sanash'],['duolar','hand','Duolar','Arabcha matn, o\'qilishi va ma\'nosi']]],
 ['Safarda',[['guruh','users','Guruhlarim','A\'zolar xaritada, xabarlar, SOS'],['ai','ai','Ziyorat AI yordamchi','Savollarga manbali javob'],['xarita','map','Joylar va yaqin atrof','Mehmonxonam, bozor va do\'konlar, ziyorat joylari'],['yordam','lang','Iboralar va tezkor yordam','Ovozli arabcha iboralar, valyuta, favqulodda raqamlar']]],
 ['Tayyorgarlik va oila',[['oqish','cap','O\'qish markazi','Darslar va test'],['oila','heart','Oila va mahalla','Kuzatuv, duo omonati, turfirmani tekshirish']]],
-['Ilova',[['sozlama','grid','Sozlamalar','Kirill yozuvi, katta shrift, o\'rnatish']]]];
+['Ilova',[['profil','users','Profilim','Telegram orqali kirish, oila a\'zolari, safar bosqichlari'],['sozlama','grid','Sozlamalar','Kirill yozuvi, katta shrift, o\'rnatish']]]];
 $('#menu').innerHTML=MENU.map(([g,items])=>`<h3>${g}</h3>`+items.map(([id,i,t,d])=>`<a class="mi" href="#${id}"><i>${ico(i)}</i><span><b>${t}</b><small>${d}</small></span>›</a>`).join('')).join('');
 const FG=[['umra','book','Umra va Haj yo\'riqnomasi','Ehromdan soch oldirishgacha har bosqich, checklist va progress.'],['ai','ai','Claude asosidagi AI yordamchi','O\'zbek tilida savolingizga tasdiqlangan manbadan javob.'],['hisob','count','GPS tavof va sa\'y hisoblagichi','Aylana va qatnovlarni telefon GPS orqali avtomatik sanaydi.'],['guruh','users','Guruhlarim xaritada','Guruh a\'zolari qayerdaligini jonli xaritada ko\'ring, SOS yuboring.'],['duolar','hand','Duolar kutubxonasi','Arabcha matn, o\'qilishi va ma\'nosi.'],['xarita','map','Joylar va ziyoratlar','Mehmonxonam, uchrashuv nuqtasi, Makka va Madina ziyoratlari.'],['yordam','lang','Arabcha iboralar','Taksi, do\'kon, shifokor uchun tayyor iboralar va valyuta.'],['oqish','cap','O\'qish markazi','Safardan oldin darslar, test va sertifikat.'],['xarita','pin','Mehmonxona yaqinida','Bozorlar, savdo markazlari, tilla bozori, avtomobil bozori, dorixona.']];
 const fc=([id,i,t,d])=>`<div class="fc" role="link" tabindex="0" data-go="${id}"><i>${ico(i)}</i><h3>${t}</h3><p>${d}</p></div>`;
@@ -56,7 +56,7 @@ addEventListener('hashchange',route);
 $('#back').onclick=()=>{location.hash=prev&&prev!==cur?prev:PARENT[cur]};
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;return}const a=e.target.closest('[data-act=sos]');if(a)doSOS();const c=e.target.closest('[data-act=cam]');if(c){location.hash='ai';$('#camIn').click()}});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.tile,.fc')){e.preventDefault();e.target.click()}});
-const api=async(path,opt)=>{const r=await fetch(path,Object.assign({headers:{'content-type':'application/json'}},opt||{}));if(!r.ok)throw new Error(r.status);return r.json()};
+const api=async(path,opt)=>{const h={'content-type':'application/json'},tk=window.ZA&&ZA.token();if(tk)h.authorization='Bearer '+tk;const r=await fetch(path,Object.assign({headers:h},opt||{}));if(!r.ok)throw new Error(r.status);return r.json()};
 
 /* days left */
 {const d=new Date(2027,1,15),n=new Date();n.setHours(0,0,0,0);$('#daysLeft').textContent=Math.max(0,Math.round((d-n)/864e5))}
@@ -225,9 +225,9 @@ function handleJoin(){let id=null;try{id=new URLSearchParams(location.search).ge
  $('#joinB').textContent=`Siz «${(GROUPS.find(g=>g.id===id)).name}» guruhiga taklif qilindingiz.`;$('#joinName').value=store.get('myname','');$('#joinDlg').classList.add('on');setTimeout(()=>$('#joinName').focus(),50);
  const clean=()=>{try{history.replaceState(null,'',location.pathname+'#guruh')}catch(e){}};
  $('#joinNo').onclick=()=>{$('#joinDlg').classList.remove('on');clean()};
- $('#joinOk').onclick=()=>{const n=$('#joinName').value.trim();if(!n){$('#joinName').focus();return}store.set('myname',n);gid=id;store.set('gid',id);members=[];src='';$('#joinDlg').classList.remove('on');clean();location.hash='guruh';route();setShare(true);toast(`${n}, guruhga qo'shildingiz`)}}
+ $('#joinOk').onclick=()=>{const n=$('#joinName').value.trim();if(!n){$('#joinName').focus();return}store.set('myname',n);gid=id;store.set('gid',id);syncGroup();members=[];src='';$('#joinDlg').classList.remove('on');clean();location.hash='guruh';route();setShare(true);toast(`${n}, guruhga qo'shildingiz`)}}
 function doSOS(){ask('SOS yuborilsinmi?','Guruh rahbari va oilangizga «Adashib qoldim» xabari joylashuvingiz bilan yuboriladi. Joylashuv ulashish avtomatik yoqiladi.',()=>{sosOn=true;if(!sharing)setShare(true);if(!myPos())demoMe();pushMe();drawMembers();toast(src==='server'?'SOS rahbaringizga yuborildi':'Demo: SOS yuborildi deb ko\'rsatildi');if(location.hash!=='#guruh')location.hash='guruh'})}
-$('#gsel').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;gid=b.dataset.g;store.set('gid',gid);members=[];src='';drawGroupSel();loadGroup().then(fitAll);loadMsgs()});
+$('#gsel').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;gid=b.dataset.g;store.set('gid',gid);syncGroup();members=[];src='';drawGroupSel();loadGroup().then(fitAll);loadMsgs()});
 $('#mems').addEventListener('click',e=>{const r=e.target.closest('[data-m],[data-me]');if(!r||!gmap)return;let p;if(r.dataset.me)p=myPos();else{const m=members.find(x=>x.id===r.dataset.m);p=m&&[m.lat,m.lon];gLayer.eachLayer(l=>{if(l._mid===r.dataset.m)setTimeout(()=>l.openTooltip(),400)})}if(p){gmap.flyTo(p,18);$('#gmap').scrollIntoView({behavior:'smooth',block:'center'})}else toast('Joylashuv noma\'lum')});
 $('#gFit').onclick=fitAll;
 $('#gMe').onclick=()=>{if(!myPos()){setShare(true)}const p=myPos();if(p&&gmap)gmap.flyTo(p,18)};
@@ -417,6 +417,42 @@ let deferred=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
 $('#btnInstall').onclick=async()=>{if(deferred){deferred.prompt();deferred=null}else{location.hash='sozlama';toast('Brauzer menyusidan «Bosh ekranga qo\'shish»ni tanlang')}};
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+
+/* profil: Telegram orqali kirish, oila a'zolari, safar bosqichlari */
+function syncGroup(){if(ZA.token())ZA.req('/api/me/group',{method:'POST',body:JSON.stringify({groupId:gid})}).catch(()=>{})}
+const linkBtn=(href,t)=>`<a class="btn gh" href="${href}" style="text-decoration:none;display:inline-grid;place-items:center">${t}</a>`;
+async function renderProf(){const el=$('#prof');el.innerHTML='<div class="card mut">Yuklanmoqda…</div>';const m=await ZA.me();
+ if(m&&m.offline){el.innerHTML='<div class="card">Server bilan aloqa yo\'q. Internetni tekshirib, qayta oching.</div>';return}
+ if(!m){el.innerHTML=`<div class="card"><h2 style="font-size:22px;margin-bottom:4px">Ziyoratchi sifatida kirish</h2><div id="profLogin"></div></div>
+<div class="card"><b>Oila a'zosimisiz?</b><p class="mut" style="margin:4px 0 10px">Yaqiningiz safarini kuzatish uchun alohida sahifa. Ziyoratchidan taklif kodini oling.</p>${linkBtn('oila/','Oila sahifasiga o\'tish')}</div>
+<div class="card"><b>Turfirma operatorimisiz?</b><p class="mut" style="margin:4px 0 10px">Guruhlar, SOS va xabarlar paneli.</p>${linkBtn('turfirma/','Turfirma paneli')}</div>`;
+  ZA.loginBox($('#profLogin'),{role:'ziyoratchi',values:{name:store.get('myname','')},onDone:u=>{store.set('myname',u.name);syncGroup();toast('Xush kelibsiz, '+u.name);renderProf()}});if(cyrOn)applyCyr();return}
+ const u=m.user;
+ if(u.role!=='ziyoratchi'){el.innerHTML=`<div class="card"><b>${esc(u.name)}</b><p class="mut" style="margin:4px 0 10px">Siz ${esc(u.roleName)} sifatida kirgansiz.</p><div class="row">${linkBtn(u.role==='oila'?'oila/':'turfirma/',u.role==='oila'?'Oila sahifasi':'Turfirma paneli')}<button class="btn gh" data-pa="logout">Chiqish</button></div></div>`;return}
+ store.set('myname',u.name);
+ el.innerHTML=`<div class="card"><div class="row" style="gap:14px;flex-wrap:nowrap"><span class="av" style="background:var(--em);width:52px;height:52px">${esc(ini(u.name))}</span><div style="flex:1"><b style="font-size:20px">${esc(u.name)}</b><div class="mut">${esc(u.phone)} · Telegram orqali tasdiqlangan</div><div class="mut">Guruh № ${esc(u.groupId||gid)}</div></div></div></div>
+<div class="ttl"><h2>Safar bosqichlari</h2><span class="tag">Oilangiz ko'radi</span></div>
+<div class="card">${m.stages.map(([k,t])=>`<label class="chk"><input type="checkbox" data-st="${k}" ${m.done.includes(k)?'checked':''}><span>${t}</span></label>`).join('')}<p class="note">Belgilagan bosqichingiz oila a'zolaringizga Telegram orqali darhol yuboriladi.</p></div>
+<div class="ttl"><h2>Oila a'zolari</h2></div>
+<div class="card">${m.family.length?m.family.map(f=>`<div class="row" style="justify-content:space-between;min-height:48px"><span>${esc(f.name)}</span><button class="btn gh" data-rmf="${esc(f.id)}">Olib tashlash</button></div>`).join(''):'<p class="mut" style="margin:0">Hali hech kim ulanmagan.</p>'}
+<button class="btn au" data-pa="invite" style="width:100%;margin-top:12px">Oila a'zosini taklif qilish</button><div id="famCode"></div>
+<p class="note">Oila a'zosi safar bosqichlaringizni, SOS va siz ulashgan joylashuvni ko'radi. Ruxsatni istalgan vaqtda olib tashlashingiz mumkin.</p></div>
+<div class="card"><b>Telegram bot</b><p class="mut" style="margin:4px 0 0">Guruh xabarlari, SOS javobi va har kuni ertalab foydali maslahat botga keladi. Botda /maslahat, /holat, /yordam; kundalik xabarlarni o'chirish — /obuna.</p></div>
+<button class="btn gh" data-pa="logout" style="width:100%">Chiqish</button>`;if(cyrOn)applyCyr()}
+$('#prof').addEventListener('change',async e=>{const c=e.target.closest('[data-st]');if(!c)return;try{await ZA.req('/api/me/stage',{method:'POST',body:JSON.stringify({stage:c.dataset.st,done:c.checked})});toast(c.checked?'Belgilandi, oilangizga yuborildi':'Belgi olib tashlandi')}catch(x){c.checked=!c.checked;toast('Server bilan aloqa yo\'q')}});
+$('#prof').addEventListener('click',async e=>{
+ const s=e.target.closest('[data-share]');if(s){const url=s.dataset.share,t='Ziyorat AI: safarimni kuzatish uchun shu havolani oching';
+  if(navigator.share)navigator.share({title:'Ziyorat AI',text:t,url}).catch(()=>{});else navigator.clipboard?.writeText(url).then(()=>toast('Havola nusxalandi'),()=>toast('Nusxa olib bo\'lmadi'));return}
+ const b=e.target.closest('[data-pa],[data-rmf]');if(!b)return;
+ if(b.dataset.rmf){ask('Olib tashlansinmi?','Bu oila a\'zosi endi safaringizni kuzata olmaydi.',async()=>{try{await ZA.req('/api/family/remove',{method:'POST',body:JSON.stringify({id:b.dataset.rmf})});renderProf()}catch(x){toast('Xato: '+x.message)}});return}
+ if(b.dataset.pa==='logout'){await ZA.logout();toast('Profildan chiqdingiz');renderProf();return}
+ if(b.dataset.pa==='invite'){try{const j=await ZA.req('/api/family/invite',{method:'POST'});const url=location.origin+location.pathname.replace(/[^/]*$/,'')+'oila/?invite='+j.code;
+  $('#famCode').innerHTML=`<div style="text-align:center;margin-top:14px"><div class="mut">Taklif kodi (${j.days} kun amal qiladi)</div><div style="font:700 34px Lora,serif;letter-spacing:.2em;color:light-dark(var(--em),var(--au2))">${esc(j.code)}</div><div id="famQr" style="background:#fff;border-radius:12px;padding:8px;display:inline-block;margin:8px 0"></div><div class="mut" style="word-break:break-all">${esc(url)}</div><div class="row" style="justify-content:center;margin-top:8px"><button class="btn" data-share="${esc(url)}">Yuborish</button></div></div>`;
+  try{const q=qrcode(0,'M');q.addData(url);q.make();$('#famQr').innerHTML=q.createSvgTag({cellSize:4,margin:1,scalable:true});const sv=$('#famQr svg');if(sv){sv.style.width='170px';sv.style.height='auto'}}catch(x){}}catch(x){toast('Xato: '+x.message)}}});
+hooks.profil={enter:renderProf};
+hooks.oila={enter(){if(!ZA.token())return;ZA.me().then(m=>{if(!m||!m.user||m.user.role!=='ziyoratchi')return;
+ $('#tl').innerHTML=m.stages.map(([k,t])=>`<li class="${m.done.includes(k)?'d':''}"><b>${t}</b><div class="mut">${m.done.includes(k)?'Belgilangan':'Kutilmoqda'}</div></li>`).join('');
+ $('#tlNote').innerHTML=`${m.family.length} ta oila a'zosi kuzatmoqda. Bosqichlarni <a href="#profil">Profilim</a> da belgilang.`;if(cyrOn)applyCyr()})}};
 
 drawSteps();drawC();drawR();drawD();drawO();calcJ();drawP();drawQ();drawZ();drawPh();fx();drawPT();drawNear();route();handleJoin();
 }

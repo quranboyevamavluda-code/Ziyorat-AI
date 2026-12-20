@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ziyorat AI Oila</title>
+<meta name="theme-color" content="#06392E">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--em:#0B5D4B;--em2:#06392E;--au:#C9A227;--au2:#E8D08A;--red:#C0392B;
+--bg:light-dark(#FBF7EC,#04241D);--card:light-dark(#fff,#0A3A30);--ink:light-dark(#1E2A26,#F3EEDF);--mut:light-dark(#5B6B65,#A9BDB4);--line:light-dark(#E7DEC4,#1C5446);--soft:light-dark(#F2EBD6,#0D4437)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Lora,Georgia,serif;margin:0;line-height:1.15}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--au);outline-offset:2px}
+header{background:var(--em2);color:#F3EEDF;border-bottom:2px solid var(--au);padding:12px 16px;display:flex;align-items:center;gap:12px}
+header img{width:38px;height:38px;border-radius:10px}
+header b{font-family:Lora,serif;font-size:19px;color:var(--au2)}header small{display:block;opacity:.8;font-size:13px}
+header .sp{flex:1}
+.wrap{max-width:640px;margin:0 auto;padding:18px 16px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.mut{color:var(--mut);font-size:14px}
+.btn{min-height:44px;border-radius:12px;border:0;padding:10px 16px;background:var(--em);color:#fff;font-weight:700;cursor:pointer;text-decoration:none;display:inline-grid;place-items:center}
+.btn.gh{background:transparent;border:1px solid var(--line);color:var(--ink)}
+header .btn.gh{color:#F3EEDF;border-color:rgba(232,208,138,.5)}
+.hero{background:linear-gradient(120deg,#06392E,#0E6B57);color:#F3EEDF;border-radius:20px;padding:20px;margin-bottom:14px;border:1px solid rgba(232,208,138,.35)}
+.hero h1{font-size:26px;color:#fff}.hero p{margin:6px 0 0;color:#BFD3CA}
+.st{display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;margin-bottom:14px;border:2px solid var(--line);background:var(--card)}
+.st.ok{border-color:var(--em)}.st.sos{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--card))}
+.st i{width:14px;height:14px;border-radius:50%;flex:none;background:var(--mut)}.st.ok i{background:#2ECC71}.st.sos i{background:var(--red)}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{position:relative;padding:0 0 16px 30px}
+.tl li::before{content:"";position:absolute;left:6px;top:6px;width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:var(--card)}
+.tl li::after{content:"";position:absolute;left:13px;top:22px;bottom:0;width:2px;background:var(--line)}
+.tl li:last-child::after{display:none}
+.tl li.d::before{background:light-dark(var(--em),var(--au2));border-color:light-dark(var(--em),var(--au2))}
+.tl li.d b{color:light-dark(var(--em),var(--au2))}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+</style>
+</head>
+<body>
+<header>
+<img src="../icon.svg" alt="">
+<div><b>Ziyorat AI · Oila</b><small>Yaqiningiz safarini kuzatish</small></div>
+<span class="sp"></span>
+<button class="btn gh" id="out" hidden>Chiqish</button>
+</header>
+<div class="wrap" id="app"><div class="card mut">Yuklanmoqda…</div></div>
+
+<script src="../vendor/qrcode/qrcode.js"></script>
+<script src="../auth.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),esc=ZA.esc;
+const ago=ts=>{const s=Math.round((Date.now()-ts)/1000);return s<60?'hozirgina':s<3600?Math.round(s/60)+' daqiqa oldin':Math.round(s/3600)+' soat oldin'};
+const KAABA=[21.422487,39.826206];
+const dist=(a,b)=>Math.hypot((b[1]-a[1])*111320*Math.cos(a[0]*Math.PI/180),(b[0]-a[0])*110574);
+const fmtD=m=>m<1000?Math.round(m)+' m':(m/1000).toFixed(1).replace('.',',')+' km';
+let timer=null;
+const invite=(new URLSearchParams(location.search).get('invite')||'').toUpperCase();
+
+function showLogin(){
+ $('#out').hidden=true;
+ $('#app').innerHTML=`<div class="hero"><h1>Yaqiningiz safarini kuzating</h1><p>Ziyoratchi ruxsat bergan bosqichlar, SOS xabarlari va joylashuv — shu yerda va Telegramda.</p></div><div class="card"><h2 style="font-size:21px;margin-bottom:4px">Oila a'zosi sifatida kirish</h2><div id="login"></div></div>
+ <p class="mut">Taklif kodini ziyoratchi o'z ilovasidagi <b>Profilim → Oila a'zosini taklif qilish</b> orqali beradi.</p>`;
+ ZA.loginBox($('#login'),{role:'oila',fields:['invite'],values:{invite},onDone:()=>{history.replaceState(null,'',location.pathname);start()}});
+}
+
+async function load(){
+ let j;try{j=await ZA.req('/api/family')}catch(e){if(e.status===401)return showLogin();$('#status')&&($('#status').textContent='Server bilan aloqa yo\'q');return}
+ if(!j.pilgrim){$('#app').innerHTML=`<div class="card"><b>Kuzatuv ruxsati yo'q</b><p class="mut">Ziyoratchi kuzatuvni bekor qilgan. Yangi taklif kodi so'rang.</p><button class="btn" id="re">Boshqa kod bilan kirish</button></div>`;$('#re').onclick=async()=>{await ZA.logout();showLogin()};return}
+ const p=j.pilgrim,l=j.location,done=j.stages.filter(s=>s.done),last=done[done.length-1];
+ const st=l&&l.sos?`<div class="st sos" role="alert"><i></i><div><b>SOS: ${esc(p.name)} yordam so'radi</b><div class="mut">${ago(l.ts)} · turfirma xabardor qilingan</div></div></div>`
+  :l?`<div class="st ok"><i></i><div><b>Aloqada</b><div class="mut">Oxirgi signal ${ago(l.ts)} · Ka'badan ${fmtD(dist(KAABA,[l.lat,l.lon]))}</div></div></div>`
+  :`<div class="st"><i></i><div><b>Joylashuv ulashilmagan</b><div class="mut">Ziyoratchi joylashuvni ulashganda shu yerda ko'rinadi</div></div></div>`;
+ $('#app').innerHTML=`<div class="hero"><h1>${esc(p.name)}</h1><p>${last?esc(last.t):'Safar hali boshlanmagan'}${p.groupId?' · guruh № '+esc(p.groupId):''}</p></div>${st}
+ ${l?`<div class="row" style="margin:-4px 0 14px"><a class="btn gh" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lon}">Xaritada ko'rish</a></div>`:''}
+ <div class="card"><h2 style="font-size:20px;margin-bottom:12px">Safar bosqichlari</h2><ul class="tl">${j.stages.map(s=>`<li class="${s.done?'d':''}"><b>${esc(s.t)}</b><div class="mut">${s.done?'Bajarildi':'Kutilmoqda'}</div></li>`).join('')}</ul></div>
+ <div class="card"><b>Telegram bildirishnomalari</b><p class="mut" style="margin:4px 0 0">Yangi bosqich va SOS xabarlari Telegram botga darhol keladi. Botda /holat — qisqa holat, /maslahat — foydali maslahat.</p></div>
+ <p class="mut" id="status">Har 15 soniyada yangilanadi</p>`;
+}
+async function start(){
+ if(!ZA.token())return showLogin();
+ const m=await ZA.me();
+ if(!m)return showLogin();
+ if(m.offline){$('#app').innerHTML='<div class="card">Server bilan aloqa yo\'q. Keyinroq qayta oching.</div>';return}
+ if(m.user.role!=='oila'){$('#app').innerHTML=`<div class="card"><b>${esc(m.user.name)}</b><p class="mut">Siz ${esc(m.user.roleName)} sifatida kirgansiz. Oila sahifasi uchun oila a'zosi sifatida kiring.</p><div class="row"><a class="btn gh" href="${m.user.role==='turfirma'?'../turfirma/':'../#profil'}">Mening sahifam</a><button class="btn" id="sw">Oila a'zosi sifatida kirish</button></div></div>`;$('#sw').onclick=async()=>{await ZA.logout();showLogin()};return}
+ $('#out').hidden=false;await load();clearInterval(timer);timer=setInterval(load,15000);
+}
+$('#out').onclick=async()=>{clearInterval(timer);await ZA.logout();showLogin()};
+start();
+}
+</script>
+</body>
+</html>

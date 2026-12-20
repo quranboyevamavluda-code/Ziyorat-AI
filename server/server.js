@@ -18,6 +18,7 @@ const API_KEY = process.env.ANTHROPIC_API_KEY || '';
 const MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
 const API_VERSION = process.env.ANTHROPIC_VERSION || '2026-10-21';
 const PUBLIC = path.join(__dirname, '..', 'public');
+const accounts = require('./accounts');
 const KB = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'kb.json'), 'utf8'));
 
 const SYSTEM = `Sen "Ziyorat AI" — O'zbekistonlik Haj va Umra ziyoratchilari uchun yordamchisan.
@@ -120,7 +121,10 @@ async function groupApi(req, res, id, sub) {
   for (const [k, v] of g) if (now - v.ts > TTL) g.delete(k);
   const st = settings.get(id) || { radius: 1500 }; settings.set(id, st);
   if (req.method === 'GET' && !sub) return send(res, 200, { id, members: [...g.values()], settings: st });
+  const me = accounts.userFrom(req);
+  const operator = () => { if (me && me.role === 'turfirma') return true; send(res, 401, { error: 'Faqat turfirma operatori uchun' }); return false; };
   if (sub === 'settings' && req.method === 'POST') {
+    if (!operator()) return;
     let d; try { d = await body(req); } catch { return send(res, 400, { error: 'Noto\'g\'ri so\'rov' }); }
     const r = Number(d.radius); if (isFinite(r)) st.radius = Math.max(200, Math.min(20000, Math.round(r)));
     return send(res, 200, { ok: true, settings: st });
@@ -129,17 +133,21 @@ async function groupApi(req, res, id, sub) {
     const list = msgs.get(id) || []; msgs.set(id, list);
     if (req.method === 'GET') return send(res, 200, { id, messages: list.slice(-50) });
     if (req.method === 'POST') {
+      if (!operator()) return;
       let d; try { d = await body(req); } catch { return send(res, 400, { error: 'Noto\'g\'ri so\'rov' }); }
       const text = String(d.text || '').trim().slice(0, 1000);
       if (!text) return send(res, 400, { error: 'Xabar bo\'sh' });
-      list.push({ id: now.toString(36), from: String(d.from || 'Turfirma').slice(0, 60), text, ts: now });
+      const from = `Turfirma (${me.agency || accounts.AGENCY_NAME})`;
+      list.push({ id: now.toString(36), from, text, ts: now });
+      accounts.onGroupMessage(id, from, text);
       if (list.length > 200) list.splice(0, list.length - 200);
       return send(res, 200, { ok: true });
     }
   }
   if (sub === 'sos-clear' && req.method === 'POST') {
+    if (!operator()) return;
     let d; try { d = await body(req); } catch { return send(res, 400, { error: 'Noto\'g\'ri so\'rov' }); }
-    const m = g.get(String(d.id || '')); if (m) { m.sos = false; m.ack = Date.now(); }
+    const m = g.get(String(d.id || '')); if (m) { m.sos = false; m.ack = Date.now(); if (m.uid) accounts.onSosCleared(m.uid); }
     return send(res, 200, { ok: true });
   }
   if (req.method === 'POST' && sub === 'location') {
@@ -148,7 +156,10 @@ async function groupApi(req, res, id, sub) {
     if (!d.id || !isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return send(res, 400, { error: 'Joylashuv noto\'g\'ri' });
     const key = String(d.id).slice(0, 40), old = g.get(key);
     const ack = d.sos && old && old.ack ? old.ack : 0; // turfirma SOS ni ko'rgan bo'lsa, qayta yoqilmaydi
-    g.set(key, { id: key, name: String(d.name || 'Ziyoratchi').slice(0, 60), role: String(d.role || '').slice(0, 20), lat, lon, sos: !!d.sos && !ack, ack, note: String(d.note || '').slice(0, 80), ts: now });
+    const pil = me && me.role === 'ziyoratchi' ? me : null;
+    if (pil && pil.groupId !== id) pil.groupId = id;
+    accounts.onLocation(pil, id, lat, lon, !!d.sos && !ack);
+    g.set(key, { id: key, uid: pil ? pil.id : undefined, name: pil ? pil.name : String(d.name || 'Ziyoratchi').slice(0, 60), role: String(d.role || '').slice(0, 20), lat, lon, sos: !!d.sos && !ack, ack, note: String(d.note || '').slice(0, 80), ts: now });
     return send(res, 200, { ok: true });
   }
   send(res, 404, { error: 'Topilmadi' });
@@ -162,9 +173,10 @@ const server = http.createServer(async (req, res) => {
   if (p === '/api/vision' && req.method === 'POST') return vision(req, res);
   const gm = p.match(/^\/api\/groups\/([^/]+)(?:\/(location|messages|sos-clear|settings))?$/);
   if (gm) return groupApi(req, res, gm[1], gm[2]);
+  if (/^\/api\/(auth|me|family)(\/|$)/.test(p)) { if (await accounts.handle(req, res, p, url, { send, body }) !== false) return; }
   if (p.startsWith('/api/')) return send(res, 404, { error: 'Topilmadi' });
   // statik fayllar
-  if (p === '/turfirma') { res.writeHead(301, { location: '/turfirma/' }); return res.end(); }
+  if (p === '/turfirma' || p === '/oila') { res.writeHead(301, { location: p + '/' }); return res.end(); }
   const file = path.normalize(path.join(PUBLIC, p.endsWith('/') ? decodeURIComponent(p) + 'index.html' : decodeURIComponent(p)));
   if (!file.startsWith(PUBLIC)) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err, buf) => {
@@ -174,4 +186,8 @@ const server = http.createServer(async (req, res) => {
   });
 });
 
-server.listen(PORT, () => console.log(`Ziyorat AI: http://localhost:${PORT}  (AI: ${API_KEY ? MODEL : 'kalit yo\'q — oflayn baza'})`));
+server.listen(PORT, () => {
+  console.log(`Ziyorat AI: http://localhost:${PORT}  (AI: ${API_KEY ? MODEL : "kalit yo'q — oflayn baza"})`);
+  if (!process.env.TELEGRAM_BOT_TOKEN) console.log("Telegram bot: TELEGRAM_BOT_TOKEN yo'q — demo tasdiqlash rejimi");
+  accounts.startBot();
+});
