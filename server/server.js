@@ -148,7 +148,7 @@ async function groupApi(req, res, id, sub) {
     if (!d.id || !isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return send(res, 400, { error: 'Joylashuv noto\'g\'ri' });
     const key = String(d.id).slice(0, 40), old = g.get(key);
     const ack = d.sos && old && old.ack ? old.ack : 0; // turfirma SOS ni ko'rgan bo'lsa, qayta yoqilmaydi
-    g.set(key, { id: key, name: String(d.name || 'Ziyoratchi').slice(0, 60), role: String(d.role || '').slice(0, 20), lat, lon, sos: !!d.sos && !ack, ack, ts: now });
+    g.set(key, { id: key, name: String(d.name || 'Ziyoratchi').slice(0, 60), role: String(d.role || '').slice(0, 20), lat, lon, sos: !!d.sos && !ack, ack, note: String(d.note || '').slice(0, 80), ts: now });
     return send(res, 200, { ok: true });
   }
   send(res, 404, { error: 'Topilmadi' });

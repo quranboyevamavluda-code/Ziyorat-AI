@@ -37,6 +37,9 @@ header .sp{flex:1}
 .btn.au{background:var(--au);color:#2A2208}.btn.gh{background:transparent;border:1px solid var(--line);color:var(--ink)}.btn.red{background:var(--red)}
 .grp{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px;margin-bottom:8px;cursor:pointer}
 .grp.on{border-color:var(--au);box-shadow:0 0 0 2px var(--au) inset}
+.ban{background:linear-gradient(120deg,#06392E,#0E6B57);color:#F3EEDF;border-radius:20px;padding:20px 22px;margin-bottom:16px;position:relative;overflow:hidden;border:1px solid rgba(232,208,138,.35)}
+.ban h1{font-size:clamp(22px,2.4vw,30px);color:#fff}.ban p{margin:6px 0 0;color:#BFD3CA}.ban .row{margin-top:14px}
+.ban svg{position:absolute;right:-20px;bottom:-30px;width:220px;opacity:.12;color:#E8D08A}
 .kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
 @media(max-width:560px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kpi div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
@@ -78,6 +81,7 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
 </aside>
 
 <main>
+<div class="ban"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M32 4l8 14 15-6-6 15 14 8-14 8 6 15-15-6-8 14-8-14-15 6 6-15-14-8 14-8-6-15 15 6z"/></svg><h1 id="banT">Bugun</h1><p id="banS"></p><div class="row"><button class="btn au" id="banInv">Ziyoratchi qo'shish (QR)</button><button class="btn gh" style="color:#F3EEDF;border-color:rgba(232,208,138,.5)" id="banMsg">Guruhga xabar</button></div></div>
 <div class="kpi"><div><b id="kOn">0</b>ulangan ziyoratchi</div><div class="alarm"><b id="kSos">0</b>ochiq SOS</div><div style="border-color:#E67E22"><b id="kFar" style="color:#D35400">0</b>hududdan tashqarida</div><div><b id="kMsg">0</b>yuborilgan xabar</div></div>
 <div class="card" style="padding:10px"><div id="map"></div><div class="row" style="margin-top:8px"><button class="btn gh" id="fit">Hammani ko'rsatish</button><span class="mut" id="mapNote"></span></div></div>
 <div class="card"><h2>Ziyoratchilar</h2><div class="scroll"><table><thead><tr><th>Ism</th><th>Holat</th><th>Ka'badan</th><th>Oxirgi signal</th></tr></thead><tbody id="tbl"></tbody></table></div></div>
@@ -130,11 +134,11 @@ function all(){return members.concat($('#demo').checked?demo:[])}
 function draw(){const list=all().map((m,i)=>Object.assign({c:COLORS[i%COLORS.length],d:dist(KAABA,[m.lat,m.lon])},m)).map(m=>Object.assign(m,{far:m.d>radius})).sort((a,b)=>b.sos-a.sos||b.far-a.far||a.d-b.d);
  if(zone)zone.setRadius(radius);$('#rad').value=radius;$('#radV').textContent=fmtD(radius);
  list.filter(m=>m.far&&!m.sos).forEach(m=>{if(!farShown.has(m.id)){farShown.add(m.id);toast(m.name+' hududdan chiqdi ('+fmtD(m.d)+')')}});list.filter(m=>!m.far).forEach(m=>farShown.delete(m.id));
- $('#kOn').textContent=list.length;$('#kSos').textContent=list.filter(m=>m.sos).length;$('#kFar').textContent=list.filter(m=>m.far).length;$('#kMsg').textContent=sent;
+ $('#kOn').textContent=list.length;$('#kSos').textContent=list.filter(m=>m.sos).length;$('#kFar').textContent=list.filter(m=>m.far).length;$('#kMsg').textContent=sent;const sc=list.filter(m=>m.sos).length,fc=list.filter(m=>m.far).length;$('#banT').textContent=sc?`Diqqat: ${sc} ta ochiq SOS`:fc?`${fc} ziyoratchi hududdan tashqarida`:'Bugun hammasi joyida';$('#banS').textContent=`${GROUPS.find(g=>g.id===gid).name} · ${list.length} ziyoratchi ulangan · geozona ${fmtD(radius)}`;
  $$('.grp').forEach(b=>b.classList.toggle('on',b.dataset.g===gid));$('#mTo').textContent=GROUPS.find(g=>g.id===gid).name+' a\'zolariga';
- $('#tbl').innerHTML=list.length?list.map(m=>`<tr><td><b>${esc(m.name)}</b>${m.demo?' <span class="mut">demo</span>':''}</td><td>${m.sos?'<b style="color:var(--red)">SOS</b>':m.far?'<b style="color:#D35400">Hududdan tashqarida</b>':m.ack?'Yordam yuborildi':'Yaxshi'}</td><td>${fmtD(m.d)}</td><td>${ago(m.ts)}</td></tr>`).join(''):'<tr><td colspan="4" class="mut">Hozircha joylashuvini ulashgan ziyoratchi yo\'q. Ziyoratchi ilovasida «Guruhim → Joylashuvimni ulashish» ni yoqing yoki «Demo ziyoratchilar» ni belgilang.</td></tr>';
+ $('#tbl').innerHTML=list.length?list.map(m=>`<tr><td><b>${esc(m.name)}</b>${m.demo?' <span class="mut">demo</span>':''}${m.note?`<div class="mut">“${esc(m.note)}”</div>`:''}</td><td>${m.sos?'<b style="color:var(--red)">SOS</b>':m.far?'<b style="color:#D35400">Hududdan tashqarida</b>':m.ack?'Yordam yuborildi':'Yaxshi'}</td><td>${fmtD(m.d)}</td><td>${ago(m.ts)}</td></tr>`).join(''):'<tr><td colspan="4" class="mut">Hozircha joylashuvini ulashgan ziyoratchi yo\'q. Ziyoratchi ilovasida «Guruhim → Joylashuvimni ulashish» ni yoqing yoki «Demo ziyoratchilar» ni belgilang.</td></tr>';
  const sos=list.filter(m=>m.sos);
- $('#sosList').innerHTML=sos.length?sos.map(m=>`<div class="sos"><b>${esc(m.name)}</b> — «Adashib qoldim»<div class="mut">${fmtD(m.d)} Ka'badan · ${ago(m.ts)}</div><div class="row" style="margin-top:8px"><button class="btn gh" data-fly="${esc(m.id)}">Xaritada</button><a class="btn gh" style="text-decoration:none;display:inline-grid;place-items:center" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lon}&travelmode=walking">Yo'l</a><button class="btn red" data-ack="${esc(m.id)}">Ko'rdim, yordam yuborildi</button></div></div>`).join(''):'<p class="mut">Ochiq SOS yo\'q</p>';
+ $('#sosList').innerHTML=sos.length?sos.map(m=>`<div class="sos"><b>${esc(m.name)}</b> — «Adashib qoldim»${m.note?`<div class="mut">“${esc(m.note)}”</div>`:''}<div class="mut">${fmtD(m.d)} Ka'badan · ${ago(m.ts)}</div><div class="row" style="margin-top:8px"><button class="btn gh" data-fly="${esc(m.id)}">Xaritada</button><a class="btn gh" style="text-decoration:none;display:inline-grid;place-items:center" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lon}&travelmode=walking">Yo'l</a><button class="btn red" data-ack="${esc(m.id)}">Ko'rdim, yordam yuborildi</button></div></div>`).join(''):'<p class="mut">Ochiq SOS yo\'q</p>';
  sos.forEach(m=>{if(!shown.has(m.id)){shown.add(m.id);toast('SOS: '+m.name);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}});
  if(layer){layer.clearLayers();list.forEach(m=>L.marker([m.lat,m.lon],{zIndexOffset:m.sos?1000:0,icon:L.divIcon({className:'',iconSize:[32,32],iconAnchor:[16,16],html:`<div class="mk ${m.sos?'sos':''}" style="background:${m.c};${m.far&&!m.sos?'border-color:#E67E22':''}">${esc(ini(m.name))}</div>`})}).bindTooltip(`${esc(m.name)} · ${ago(m.ts)}`).addTo(layer)._mid=m.id)}
  $('#conn').textContent=online?'Server · jonli':'Server ulanmagan';$('#conn').classList.toggle('off',!online);
@@ -148,6 +152,7 @@ let radBusy=0,radT=null;
 $('#rad').addEventListener('input',e=>{radius=+e.target.value;radBusy=1;draw();clearTimeout(radT);radT=setTimeout(async()=>{try{await api('/api/groups/'+gid+'/settings',{method:'POST',body:JSON.stringify({radius})});toast('Geozona saqlandi: '+fmtD(radius))}catch(x){}radBusy=0},500)});
 const inviteUrl=id=>new URL('../?join='+encodeURIComponent(id),location.href).href;
 $('#inv').onclick=()=>{const u=inviteUrl(gid);$('#qrUrl').textContent=u;$('#qrT').textContent=GROUPS.find(g=>g.id===gid).name+' — taklif';try{const q=qrcode(0,'M');q.addData(u);q.make();$('#qrBox').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true});const s=$('#qrBox svg');if(s){s.style.width='240px';s.style.height='auto'}}catch(x){$('#qrBox').textContent='QR yaratib bo\'lmadi'}$('#qrDlg').style.display='grid'};
+$('#banInv').onclick=()=>$('#inv').click();$('#banMsg').onclick=()=>{$('#mtext').focus();$('#mtext').scrollIntoView({behavior:'smooth',block:'center'})};
 $('#qrClose').onclick=()=>$('#qrDlg').style.display='none';
 $('#qrCopy').onclick=()=>navigator.clipboard?.writeText($('#qrUrl').textContent).then(()=>toast('Havola nusxalandi'),()=>toast('Nusxa olib bo\'lmadi'));
 $('#demo').onchange=()=>{if(!demo.length)seedDemo();draw();fit()};

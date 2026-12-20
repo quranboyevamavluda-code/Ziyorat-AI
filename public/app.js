@@ -179,17 +179,22 @@ const ago=ts=>{const s=Math.round((Date.now()-ts)/1000);return s<45?'hozir':s<36
 const fmtD=m=>m<1000?Math.round(m)+' m':(m/1000).toFixed(1).replace('.',',')+' km';
 const dist=(a,b)=>{const [x,y]=xy(b[0],b[1],a);return Math.hypot(x,y)};
 function myPos(){return G.me||store.get('mypos',null)}
-function drawGroupSel(){$('#gsel').innerHTML=GROUPS.map(g=>`<button data-g="${g.id}" class="${g.id===gid?'on':''}"><b>${g.name}</b><br><span class="mut">${g.sub}</span></button>`).join('')}
+function drawGroupSel(){$('#gsel').innerHTML=GROUPS.map(g=>`<button data-g="${g.id}" class="${g.id===gid?'on':''}" title="${esc(g.sub||'')}">${esc(g.name)}</button>`).join('')}
+const DURS=[['1 soat',1],['8 soat',8],['24 soat',24],['Safar oxirigacha',240]];let durH=store.get('durH',8),shareUntil=store.get('shareUntil',0);
+function drawDurs(){$('#durs').innerHTML=DURS.map(([n,h])=>`<button type="button" data-h="${h}" class="${h===durH?'on':''}">${n}</button>`).join('')}
+function liveTxt(){const p=$('#gLive');if(sharing){const d=new Date(shareUntil);p.textContent='Jonli · '+(durH>=240?'safar oxirigacha':d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+' gacha');p.classList.remove('off');$('#locTxt').textContent='Yoqiq · guruhingiz ko\'radi'}else{p.textContent='Ulashilmayapti';p.classList.add('off')}}
+$('#durs').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;durH=+b.dataset.h;store.set('durH',durH);if(sharing){shareUntil=Date.now()+durH*36e5;store.set('shareUntil',shareUntil)}drawDurs();liveTxt();if(cyrOn)applyCyr()});
+$('#locNote').value=store.get('locNote','');$('#locNote').addEventListener('change',e=>{store.set('locNote',e.target.value.trim());pushMe()});
 function drawMembers(){const me=myPos(),ref=me||KAABA,g=GROUPS.find(x=>x.id===gid);
  const list=members.filter(m=>m.id!==myId).map(m=>Object.assign({},m,{d:dist(ref,[m.lat,m.lon])})).sort((a,b)=>(b.sos-a.sos)||(b.role?1:0)-(a.role?1:0)||a.d-b.d);
  $('#mCount').textContent=(list.length+1)+' kishi';
  $('#mems').innerHTML=`<div class="mem" data-me="1"><span class="av" style="background:#2C7BE5">Men</span><div style="flex:1"><b>Siz</b><div class="mut">${me?(sharing?'Joylashuv ulashilmoqda':'Faqat sizga ko\'rinadi'):'Joylashuv noma\'lum'}${sosOn?' · <b style="color:var(--red)">SOS</b>':''}</div></div></div>`+list.map(m=>`<div class="mem" data-m="${esc(m.id)}"><span class="av" style="background:${m.sos?'var(--red)':esc(m.color||'#0B5D4B')}">${esc(ini(m.name))}</span><div style="flex:1"><b>${esc(m.name)}</b>${m.role?` <span class="tag">${esc(m.role)}</span>`:''}<div class="mut">${m.sos?'<b style="color:var(--red)">SOS — yordam so\'ramoqda</b> · ':''}${fmtD(m.d)} ${me?'sizdan':'Ka\'badan'} · ${ago(m.ts)}</div></div><span class="mut">›</span></div>`).join('');
- $('#callLead').textContent=`Rahbarga qo'ng'iroq`;$('#gSrc').textContent=src==='server'?'Server · jonli':'Demo rejim';
+ $('#gSrc').textContent=src==='server'?'● Server · jonli':'Demo rejim';
  if(gmap&&window.L){gLayer.clearLayers();list.forEach(m=>{L.marker([m.lat,m.lon],{icon:L.divIcon({className:'',iconSize:[34,34],iconAnchor:[17,17],html:`<div class="mk ${m.sos?'sos':''}" style="background:${m.sos?'#C0392B':esc(m.color||'#0B5D4B')}">${esc(ini(m.name))}</div>`})}).bindTooltip(`${esc(m.name)}${m.role?' ('+esc(m.role)+')':''} · ${ago(m.ts)}`,{direction:'top',offset:[0,-16]}).addTo(gLayer).on('click',()=>{})._mid=m.id});
   if(me){if(!meMk)meMk=L.marker(me,{zIndexOffset:900,icon:L.divIcon({className:'',iconSize:[34,34],iconAnchor:[17,17],html:'<div class="mk" style="background:#2C7BE5">Men</div>'})}).bindTooltip('Siz').addTo(gmap);else meMk.setLatLng(me);meMk.getElement()&&meMk.getElement().firstChild.classList.toggle('sos',sosOn)}}
  if(cyrOn)applyCyr()}
 function initMap(){if(gmap||!window.L){if(!window.L)$('#gmap').innerHTML='<p style="padding:20px" class="mut">Xarita kutubxonasi yuklanmadi (internet kerak). A\'zolar ro\'yxati quyida.</p>';return}
- gmap=L.map('gmap',{zoomControl:true,attributionControl:true}).setView(KAABA,17);
+ gmap=L.map('gmap',{zoomControl:false,attributionControl:true}).setView(KAABA,17);L.control.zoom({position:'bottomright'}).addTo(gmap);
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(gmap);
  L.circle(KAABA,{radius:190,color:'#C9A227',weight:2,dashArray:'6 6',fillColor:'#C9A227',fillOpacity:.06}).bindTooltip('Masjidul Harom (taxminiy chegara)').addTo(gmap);
  L.marker(KAABA,{icon:L.divIcon({className:'',iconSize:[22,22],iconAnchor:[11,11],html:'<div style="width:22px;height:22px;background:#141414;border:3px solid #E3B341;border-radius:3px"></div>'})}).bindTooltip("Ka'ba",{permanent:false}).addTo(gmap);
@@ -198,9 +203,9 @@ async function loadGroup(){try{const j=await api('/api/groups/'+gid);if(!Array.i
   if(j.members.some(m=>m.id!==myId)){src='server';members=j.members.map((m,i)=>Object.assign({color:COLORS[i%COLORS.length]},m));clearInterval(demoT);demoT=null;drawMembers();return}throw 0}
  catch(e){if(src!=='demo'||!members.length){src='demo';members=seedDemo(gid)}if(!demoT)demoT=setInterval(demoTick,3000);drawMembers()}}
 function fitAll(){if(!gmap)return;const pts=members.map(m=>[m.lat,m.lon]);const me=myPos();if(me)pts.push(me);if(pts.length)gmap.fitBounds(pts,{padding:[30,30],maxZoom:18})}
-async function pushMe(){const me=myPos();if(!me||!sharing)return;try{await api('/api/groups/'+gid+'/location',{method:'POST',body:JSON.stringify({id:myId,name:store.get('myname','Abdulla Rasulov'),lat:me[0],lon:me[1],sos:sosOn})})}catch(e){}}
+async function pushMe(){const me=myPos();if(!me||!sharing)return;try{await api('/api/groups/'+gid+'/location',{method:'POST',body:JSON.stringify({id:myId,name:store.get('myname','Abdulla Rasulov'),lat:me[0],lon:me[1],sos:sosOn,note:store.get('locNote','')})})}catch(e){}}
 function demoMe(){const p=ll(-34,22,KAABA);G.me=p;store.set('mypos',p)}
-function setShare(on){sharing=on;$('#loc').setAttribute('aria-checked',on);
+function setShare(on){sharing=on;$('#loc').setAttribute('aria-checked',on);if(on){shareUntil=Date.now()+durH*36e5;store.set('shareUntil',shareUntil)}setTimeout(liveTxt,0);
  if(on){$('#locTxt').textContent='Yoqiq · guruhingiz ko\'radi, 24 soatdan keyin o\'chadi';
   if('geolocation' in navigator){try{shareWatch=navigator.geolocation.watchPosition(p=>{G.me=[p.coords.latitude,p.coords.longitude];store.set('mypos',G.me);drawMembers();pushMe()},()=>{if(!myPos())demoMe();$('#locTxt').textContent='GPS ruxsati yo\'q — demo joylashuv ishlatilmoqda';drawMembers()},{enableHighAccuracy:true,maximumAge:5000,timeout:20000})}catch(e){demoMe()}}else demoMe();
   pushMe();checkGeo()}
@@ -236,7 +241,7 @@ async function loadMsgs(){try{const j=await api('/api/groups/'+gid+'/messages');
  if(last>seenMsg&&seenMsg){toast('Yangi xabar: '+j.messages[j.messages.length-1].text.slice(0,60))}seenMsg=last;store.set('seenMsg',last);
  drawMsgs(j.messages.slice().reverse().map(m=>[m.from,tf(m.ts),m.text,1]))}catch(e){drawMsgs(MS)}}
 drawMsgs(MS);
-hooks.guruh={enter(){drawGroupSel();initMap();setTimeout(()=>{gmap&&gmap.invalidateSize();loadGroup().then(()=>{if(!hooks.guruh.fitted){fitAll();hooks.guruh.fitted=1}})},60);clearInterval(pollT);loadMsgs();pollT=setInterval(()=>{loadGroup();pushMe();loadMsgs()},5000)},leave(){clearInterval(pollT);pollT=null}};
+hooks.guruh={enter(){drawGroupSel();drawDurs();liveTxt();initMap();setTimeout(()=>{gmap&&gmap.invalidateSize();loadGroup().then(()=>{if(!hooks.guruh.fitted){fitAll();hooks.guruh.fitted=1}})},60);clearInterval(pollT);loadMsgs();pollT=setInterval(()=>{if(sharing&&Date.now()>shareUntil){setShare(false);toast('Joylashuv ulashish muddati tugadi')}loadGroup();pushMe();loadMsgs()},5000)},leave(){clearInterval(pollT);pollT=null}};
 
 /* courses + quiz */
 const CO=[['U','Umra: boshidan oxirigacha','6 dars · 35 daqiqa',60],['E','Ehrom va uning taqiqlari','3 dars · 15 daqiqa',100],['H','Haj amallari','9 dars · 1 soat',0],['S','Safar odobi va xavfsizlik','4 dars · 20 daqiqa',25]];
@@ -283,10 +288,16 @@ const HOTELS={Makka:{name:'Al Safwa Tower (namuna)',lat:21.4189,lon:39.8256,tz:3
 let hotel=store.get('hotel',Object.assign({city:'Makka'},HOTELS.Makka));
 const PN=[['fajr','Bomdod'],['sunrise','Quyosh'],['dhuhr','Peshin'],['asr','Asr'],['maghrib','Shom'],['isha','Xufton']];
 function drawPT(){const now=new Date(),t=prayTimes(now,hotel.lat,hotel.lon,3);
- const loc=(now.getUTCHours()+3+now.getUTCMinutes()/60+24)%24;let nx=PN.find(([k])=>k!=='sunrise'&&t[k]>loc);if(!nx)nx=PN[0];
- const left=((t[nx[0]]-loc+24)%24),lh=Math.floor(left),lm=Math.round((left-lh)*60);
+ const loc=(now.getUTCHours()+3+now.getUTCMinutes()/60+now.getUTCSeconds()/3600+24)%24;
+ let ni=PN.findIndex(([k])=>t[k]>loc);const wrap=ni<0;if(wrap)ni=0;
+ const nk=PN[ni][0],next=t[nk]+(wrap?24:0),prev=ni>0&&!wrap?t[PN[ni-1][0]]:t.isha-(wrap?0:24);
+ const frac=Math.max(0,Math.min(1,(loc-prev)/(next-prev))),left=next-loc,lh=Math.floor(left),lm=Math.floor((left-lh)*60);
+ const a=Math.PI*(1-frac),cx=100+80*Math.cos(a),cy=100-80*Math.sin(a);
  $('#ptCity').textContent=`${hotel.city} vaqti · Umm al-Qura`;
- $('#pt').innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><span>Keyingi: <b>${nx[1]}</b></span><span class="tag">${lh?lh+' soat ':''}${lm} daqiqadan keyin</span></div><div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;text-align:center">${PN.map(([k,n])=>`<div style="padding:8px 2px;border-radius:12px;${k===nx[0]?'background:var(--em);color:#fff':'background:var(--soft)'}"><div style="font-size:12px;opacity:.85">${n}</div><b style="font-size:15px">${hm(t[k])}</b></div>`).join('')}</div>`;if(cyrOn)applyCyr()}
+ $('#pt').innerHTML=`<svg class="msq" viewBox="0 0 400 90" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="currentColor" d="M0 90V70h40V40l6-10 6 10v30h30V55c0-14 12-24 24-28 12 4 24 14 24 28v15h20V30l7-12 7 12v40h26V50c0-22 18-36 40-44 22 8 40 22 40 44v20h26V30l7-12 7 12v40h20V55c0-14 12-24 24-28 12 4 24 14 24 28v15h30V40l6-10 6 10v30h40v20z"/></svg>
+ <svg class="arc" viewBox="0 0 200 112" aria-hidden="true"><path d="M20 100A80 80 0 0 1 180 100" fill="none" stroke="var(--line)" stroke-width="8" stroke-linecap="round"/><path d="M20 100A80 80 0 0 1 180 100" fill="none" stroke="url(#ptg)" stroke-width="8" stroke-linecap="round" pathLength="100" stroke-dasharray="${(frac*100).toFixed(1)} 200"/><defs><linearGradient id="ptg"><stop offset="0" stop-color="#0B5D4B"/><stop offset="1" stop-color="#C9A227"/></linearGradient></defs><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="7" fill="#C9A227" stroke="#fff" stroke-width="3"/></svg>
+ <div class="ptn"><span class="mut">Keyingi: <b style="display:inline;font:inherit;color:inherit;font-weight:700">${PN[ni][1]}</b></span><b>${hm(t[nk])}</b><span class="tag">${lh?lh+' soat ':''}${lm} daqiqa qoldi</span></div>
+ <div class="ptl">${PN.map(([k,n],i)=>`<div class="${i===ni?'nx':(!wrap&&i<ni?'past':'')}"><i></i>${n}<b>${hm(t[k])}</b></div>`).join('')}</div>`;if(cyrOn)applyCyr()}
 setInterval(drawPT,60000);
 
 /* Mehmonxona yaqinidagi joylar (OpenStreetMap / Overpass) */
@@ -324,22 +335,38 @@ const CH=['Tavof necha aylana?','Ehrom qanday kiyiladi?','Adashib qolsam nima qi
 $('#chips').innerHTML=CH.map(c=>`<button type="button" data-q="${esc(c)}">${c}</button>`).join('');
 const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
 function localAnswer(q){const l=q.toLowerCase();const h=KB.find(k=>k.keywords.some(w=>l.includes(w)));return h?{reply:h.text,src:h.source}:null}
-async function say(q){const c=$('#chat');c.insertAdjacentHTML('beforeend',`<div class="bub me">${esc(q)}</div>`);
+const ACT=[[/tavof|aylan/i,[['hisob','GPS hisoblagichni ochish']],["Sa'y qanday bajariladi?","Tavofdan keyin nima qilinadi?"]],
+[/sa.?y|safo|marva/i,[['hisob','Sa\'y hisoblagichi']],["Soch oldirish qachon qilinadi?"]],
+[/ehrom|ihrom|miqot|niyat/i,[['umra','Umra bosqichlari']],["Talbiya qanday aytiladi?","Miqot qayerda?"]],
+[/talbiya|labbay|duo/i,[['duolar','Duolarni ochish']],[]],
+[/adash|yo.?qol|sos|topolma/i,[['guruh','Guruhim va SOS']],["Mehmonxonaga qanday qaytaman?"]],
+[/ravza|nusuk|ruxsat/i,[['@https://www.nusuk.sa/','Nusuk\'ni ochish']],[]],
+[/haj|arafot|mino|muzdalifa|jamarot/i,[['umra','Haj bosqichlari']],["Arafot kuni nima qilinadi?"]],
+[/pul|valyuta|riyol|kurs|dollar/i,[['yordam','Valyuta kalkulyatori']],[]],
+[/shifokor|kasal|911|997|tez yordam/i,[['yordam','Favqulodda raqamlar']],[]],
+[/mehmonxona|bozor|do.?kon|tilla/i,[['xarita','Yaqin joylar']],[]]];
+function aiExtras(q){const m=ACT.find(([r])=>r.test(q));if(!m)return'';const [,acts,fu]=m;
+ return (acts.length?`<div class="aact">${acts.map(([id,t])=>id[0]==='@'?`<a href="${id.slice(1)}" target="_blank" rel="noopener">${t} ↗</a>`:`<a href="#${id}">${t} →</a>`).join('')}</div>`:'')+(fu.length?`<div class="chips fu">${fu.map(f=>`<button type="button" data-q="${esc(f)}">${f}</button>`).join('')}</div>`:'')}
+function thinking(on){$('#orb').classList.toggle('think',on);$('#v-ai').classList.add('chatting')}
+async function say(q){thinking(true);const c=$('#chat');c.insertAdjacentHTML('beforeend',`<div class="bub me">${esc(q)}</div>`);
  c.insertAdjacentHTML('beforeend','<div class="bub ai" id="typing"><span class="mut">Ziyorat AI yozmoqda…</span></div>');$('#typing').scrollIntoView({block:'nearest',behavior:'smooth'});
  hist.push({role:'user',content:q});let html;
  try{const j=await api('/api/chat',{method:'POST',body:JSON.stringify({messages:hist.slice(-10)})});if(!j.reply)throw 0;hist.push({role:'assistant',content:j.reply});html=`${md(j.reply)}<small>Claude AI · tasdiqlangan baza asosida</small>`}
  catch(e){const a=localAnswer(q);hist.pop();html=a?`${md(a.reply)}<small>Oflayn baza · ${esc(a.src)}</small>`:'Bu savol bo\'yicha tasdiqlangan ma\'lumot oflayn bazada yo\'q. Internet ulanganda AI to\'liq javob beradi yoki guruh rahbaringizga murojaat qiling.<small>Oflayn rejim</small>'}
- const t=$('#typing');t.removeAttribute('id');t.innerHTML=html;if(cyrOn)applyCyr();t.scrollIntoView({block:'nearest',behavior:'smooth'})}
-$('#chat').innerHTML='<div class="bub ai">Assalomu alaykum! Men Ziyorat AI — Haj va Umra bo\'yicha yordamchingizman. Amallar, duolar, safar va xavfsizlik haqida so\'rang.</div>';
+ const t=$('#typing');t.removeAttribute('id');t.innerHTML=html+aiExtras(q);thinking(false);if(cyrOn)applyCyr();t.scrollIntoView({block:'nearest',behavior:'smooth'})}
+$('#chat').innerHTML='';const _x='<div class="bub ai">Assalomu alaykum! Men Ziyorat AI — Haj va Umra bo\'yicha yordamchingizman. Amallar, duolar, safar va xavfsizlik haqida so\'rang.</div>';
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)say(b.dataset.q)});
+$('#chat').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)say(b.dataset.q)});
+document.addEventListener('click',e=>{if(e.target.closest('[data-ai=ask]')){$('#askQ').focus()}});
 $('#camBtn').onclick=()=>$('#camIn').click();
 function shrink(file){return new Promise((ok,fail)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const m=1280,k=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.82))};img.onerror=()=>{URL.revokeObjectURL(u);fail()};img.src=u})}
 $('#camIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;let data;try{data=await shrink(f)}catch(x){toast('Rasmni o\'qib bo\'lmadi');return}
+thinking(true);
  const c=$('#chat');c.insertAdjacentHTML('beforeend',`<div class="bub me"><img src="${data}" alt="Yuborilgan rasm" style="max-width:100%;border-radius:10px;display:block"><div style="margin-top:6px">Shu rasmni tarjima qiling</div></div>`);
  c.insertAdjacentHTML('beforeend','<div class="bub ai" id="typing"><span class="mut">Ziyorat AI rasmni o\'qimoqda…</span></div>');$('#typing').scrollIntoView({block:'nearest',behavior:'smooth'});
  let html;try{const j=await api('/api/vision',{method:'POST',body:JSON.stringify({image:data,mime:'image/jpeg',note:$('#askQ').value.trim()})});if(!j.reply)throw 0;html=`${md(j.reply)}<small>Claude AI · rasm tarjimasi</small>`}
  catch(x){html='Rasm tarjimasi uchun internet va AI server kerak. Server ulanganda Claude rasmdagi yozuvni o\'qib, o\'zbekchaga tarjima qiladi.<small>Oflayn rejim</small>'}
- const t=$('#typing');t.removeAttribute('id');t.innerHTML=html;if(cyrOn)applyCyr();t.scrollIntoView({block:'nearest',behavior:'smooth'})});
+ const t=$('#typing');t.removeAttribute('id');t.innerHTML=html;thinking(false);if(cyrOn)applyCyr();t.scrollIntoView({block:'nearest',behavior:'smooth'})});
 $('#askF').addEventListener('submit',e=>{e.preventDefault();const q=$('#askQ').value.trim();if(!q)return;$('#askQ').value='';say(q)});
 
 /* iboralar, valyuta, favqulodda */
