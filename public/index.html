@@ -544,21 +544,43 @@ section.v{display:none;padding-top:18px}#v-bosh{padding-top:0}section.v.on{displ
 .ask .inp{border:0;background:transparent;min-height:44px;padding:0 6px}
 .ask .rb{width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;flex:none}
 .ask .rb.cam{background:var(--soft);color:var(--em)}.ask .rb.go{background:var(--au);color:#2A2208}
+.ask .rb.mic{background:var(--soft);color:var(--em)}
+.aimicw{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:14px}
+.aimic{display:inline-flex;align-items:center;gap:10px;min-height:60px;padding:10px 26px;border-radius:99px;border:2px solid var(--au);background:linear-gradient(150deg,#0E6B57,#06392E);color:#fff;font:inherit;font-weight:800;font-size:18px;cursor:pointer;box-shadow:0 8px 24px rgba(6,57,46,.3)}
+.aimic.on,.ask .rb.mic.on{background:#C0392B;color:#fff;animation:micp 1.2s infinite}
+@keyframes micp{50%{box-shadow:0 0 0 12px rgba(192,57,43,.25)}}
+.aiset{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;cursor:pointer}.aiset input{width:22px;height:22px;accent-color:var(--em)}
+#v-ai.chatting .aimicw{display:none}
+.bub .spk{display:inline-flex;align-items:center;gap:6px;margin-top:10px;min-height:42px;padding:6px 16px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.bub .spk.on{background:var(--au);color:#2A2208;border-color:var(--au)}
+.dots i{display:inline-block;width:8px;height:8px;margin:0 2px;border-radius:50%;background:var(--au);animation:dt 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dt{50%{transform:translateY(-5px);opacity:.5}}
+#camDlg>div{max-width:480px;max-height:calc(100vh - 32px);overflow:auto}
+.camsteps{list-style:none;padding:0;margin:16px 0;display:grid;gap:12px}
+.camsteps li{display:flex;gap:12px;align-items:center;font-size:17px;line-height:1.35}
+.camsteps b.n{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--au);color:#2A2208;font-size:18px}
+.camBig{width:100%;min-height:64px;font-size:19px;display:flex;align-items:center;justify-content:center;gap:10px}
+.camPrev{width:100%;max-height:280px;object-fit:contain;border-radius:14px;background:#000;display:block}
+.camQs{display:grid;gap:8px;margin:12px 0}
+.camQs button{min-height:54px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:16px;text-align:left;padding:8px 14px;cursor:pointer}
+.camQs button.on{border-color:var(--au);background:color-mix(in srgb,var(--au) 18%,var(--card))}
 </style>
 <section class="v" id="v-ai">
-<div class="aih" id="aiHero"><div class="orb" id="orb" aria-hidden="true"></div><div><h1>Assalomu alaykum!<br><span>Bugun nima yordam beray?</span></h1><p class="mut">Umra, Haj, duolar va safar haqida o'zbek tilida so'rang. Arabcha yozuvni suratga olsangiz, tarjima qilib beraman.</p></div></div>
+<div class="aih" id="aiHero"><div class="orb" id="orb" aria-hidden="true"></div><div><h1>Assalomu alaykum!<br><span>Bugun nima yordam beray?</span></h1><p class="mut">Umra, Haj, duolar va safar haqida o'zbek tilida so'rang. Gapirib so'rang yoki rasm yuboring — tushuntirib beraman.</p><div class="aimicw"><button type="button" class="aimic" id="aiMic"></button><label class="aiset"><input type="checkbox" id="autoRead"> Javoblarni ovozda o'qib berish</label></div></div></div>
 <div class="aitiles" id="aiTiles">
 <button class="at em" type="button" data-ai="ask"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg></i><span>Savol berish<small>Amallar, safar, xavfsizlik</small></span></button>
-<button class="at au" type="button" data-act="cam"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i><span>Rasm tarjimasi<small>Belgi, menyu, dori qutisi</small></span></button>
+<button class="at au" type="button" data-act="cam"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i><span>Rasmga olib so'rash<small>Yozuv, dori, belgi — AI tushuntiradi</small></span></button>
 <button class="at soft" type="button" data-go="duolar"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21c-4 0-7-3-7-7V9a2 2 0 014 0v3M9 12V5a2 2 0 014 0v7M13 11V6a2 2 0 014 0v6M17 12v-1a2 2 0 014 0v3c0 4-3 7-7 7"/></svg></i><span>Duolar<small>Arabcha, o'qilishi, ma'nosi</small></span></button>
 <button class="at soft" type="button" data-go="umra"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h6a3 3 0 013 3v13a2 2 0 00-2-2H4zM20 4h-6a3 3 0 00-3 3v13a2 2 0 012-2h7z"/></svg></i><span>Yo'l-yo'riq<small>Umra va Haj bosqichlari</small></span></button>
 </div>
 <div class="chips" id="chips"></div>
 <div class="chat" id="chat" aria-live="polite"></div>
-<form class="ask" id="askF"><button type="button" class="rb cam" id="camBtn" aria-label="Rasmni tarjima qilish" title="Rasm tarjimasi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><input class="inp" id="askQ" placeholder="Savolingizni yozing…" aria-label="Savol" style="flex:1"><button class="rb go" aria-label="Yuborish"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
-<input type="file" id="camIn" accept="image/*" capture="environment" hidden>
+<form class="ask" id="askF"><button type="button" class="rb cam" id="camBtn" aria-label="Rasm yuborish" title="Rasm yuborish"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button type="button" class="rb mic" id="micBtn" aria-label="Ovoz bilan so'rash" title="Ovoz bilan so'rash"></button><input class="inp" id="askQ" placeholder="Savolingizni yozing…" aria-label="Savol" style="flex:1"><button class="rb go" aria-label="Yuborish"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+<input type="file" id="camIn" accept="image/*" capture="environment" hidden><input type="file" id="galIn" accept="image/*" hidden>
 <p class="note">Claude asosida. Fatvo va tibbiy maslahat bermaydi — murakkab masalada guruh rahbari yoki olimga murojaat qiling.</p>
 </section>
+
+<div class="dlg" id="camDlg" role="dialog" aria-modal="true" aria-label="Rasmga olib so'rash"><div><div id="camBody"></div><button type="button" class="btn gh" data-cam="close" style="width:100%;margin-top:10px">Yopish</button></div></div>
 
 <!-- YORDAM -->
 <section class="v" id="v-yordam">
@@ -635,6 +657,13 @@ nav.bn div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repe
 nav.bn a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;min-height:62px;color:#A9BDB4;text-decoration:none;font-size:12px;font-weight:600}
 nav.bn a.on{color:var(--au2)}
 nav.bn svg{width:24px;height:24px}
+nav.bn a[data-n=ai]{color:var(--au2);position:relative}
+nav.bn a[data-n=ai] svg{width:60px;height:60px;padding:15px;margin-top:-30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2BC79A,#0B5D4B 60%,#04241D);color:#fff;border:3px solid var(--au);box-shadow:0 6px 18px rgba(0,0,0,.35);animation:aiGlow 2.4s ease-in-out infinite}
+nav.bn a[data-n=ai] span{font-weight:800;font-size:13px;background:linear-gradient(90deg,#E8D08A 0%,#fff 50%,#E8D08A 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:aiShine 2.6s linear infinite}
+@keyframes aiGlow{0%,100%{box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 0 rgba(232,208,138,.55)}50%{box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 10px rgba(232,208,138,0)}}
+@keyframes aiShine{to{background-position:-200% 0}}
+#dnav a[data-n=ai]{background:linear-gradient(90deg,#C9A227,#E8D08A);color:#2A2208!important;border-radius:99px;font-weight:800;box-shadow:0 0 0 0 rgba(232,208,138,.6);animation:aiGlow 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){nav.bn a[data-n=ai] svg,nav.bn a[data-n=ai] span,#dnav a[data-n=ai]{animation:none}}
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;z-index:20;padding:16px}
 .dlg.on{display:grid}
 .dlg>div{background:var(--card);border-radius:20px;padding:20px;max-width:420px;width:100%;border:2px solid var(--au)}

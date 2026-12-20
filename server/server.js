@@ -86,11 +86,13 @@ async function chat(req, res) {
   }
 }
 
-const VISION_PROMPT = `Bu rasmni O'zbekistonlik Haj yoki Umra ziyoratchisi suratga oldi (Makka yoki Madinada). Vazifang:
-1. Rasmdagi yozuvni (arabcha, inglizcha va h.k.) o'qib, o'zbek tiliga aniq tarjima qil.
-2. Bu nima ekanini qisqa tushuntir: belgi, ko'rsatkich, menyu, dori qutisi, chipta, e'lon va hokazo.
-3. Ziyoratchi uchun foydali bo'lsa, nima qilish kerakligini bir jumlada ayt.
-Javobni qisqa, sodda o'zbek tilida, quyidagi tartibda yoz: "Yozuv:", "Tarjima:", "Ma'nosi:". Yozuv bo'lmasa yoki o'qib bo'lmasa, shuni ochiq ayt. Diniy hukm chiqarma.`;
+const VISION_PROMPT = `Bu rasmni O'zbekistonlik Haj yoki Umra ziyoratchisi (ko'pincha keksa, texnologiyadan uzoq odam) Makka yoki Madinada suratga oldi va savol berdi.
+Qoidalar:
+- Foydalanuvchi savoliga javob ber. Juda sodda, qisqa, mehribon o'zbek tilida (lotin) yoz: 3–6 qisqa jumla.
+- Rasmda yozuv bo'lsa (arabcha, inglizcha va h.k.), uni o'qib, o'zbekchaga aniq tarjima qil. Bunday holda "Yozuv:", "Tarjima:", "Ma'nosi:" tartibida yoz.
+- Bu nima ekanini (belgi, ko'rsatkich, menyu, ovqat, dori qutisi, chipta, e'lon, bino) tushuntir va kerak bo'lsa bir jumlada nima qilish kerakligini ayt.
+- Dori bo'lsa: faqat qutida yozilganini o'qib ber, o'zingdan doza tavsiya qilma; dorixonachi yoki shifokorga ko'rsatishni maslahat ber.
+- Yozuv bo'lmasa yoki o'qib bo'lmasa, shuni ochiq ayt. Diniy hukm chiqarma.`;
 
 async function vision(req, res) {
   if (!API_KEY) return send(res, 503, { error: 'ANTHROPIC_API_KEY sozlanmagan' });
@@ -106,7 +108,7 @@ async function vision(req, res) {
       headers: { 'content-type': 'application/json', 'x-api-key': API_KEY, 'anthropic-version': API_VERSION },
       body: JSON.stringify({ model: MODEL, max_tokens: 600, messages: [{ role: 'user', content: [
         { type: 'image', source: { type: 'base64', media_type: mime, data } },
-        { type: 'text', text: VISION_PROMPT + (d.note ? `\nFoydalanuvchi izohi: ${String(d.note).slice(0, 300)}` : '') }
+        { type: 'text', text: VISION_PROMPT + (d.note ? `\nFoydalanuvchi savoli: ${String(d.note).slice(0, 500)}` : '\nFoydalanuvchi savoli: Bu nima? Tushuntirib bering.') }
       ] }] })
     });
     const j = await r.json();

@@ -15,7 +15,9 @@ Hamma profillarga kirish **Telegram bot orqali** tasdiqlanadi (parolsiz, telefon
 
 | Imkoniyat | Tavsif |
 |---|---|
-| **Ziyorat AI yordamchi** | Claude API asosida o'zbek tilida savol-javob. Javoblar tasdiqlangan bilimlar bazasiga (`public/kb.json`) tayanadi va manba ko'rsatiladi. Internet yo'q bo'lsa — oflayn baza. |
+| **Ziyorat AI yordamchi** | Claude API asosida o'zbek tilida savol-javob. Javoblar tasdiqlangan bilimlar bazasiga (`public/kb.json`) tayanadi va manba ko'rsatiladi. Internet yo'q bo'lsa — oflayn baza. Pastki menyuda markazda jonli, porlab turadigan tugma. |
+| **Ovoz bilan** | «Bosing va gapiring» — savolni o'zbekcha gapirib berish (brauzer nutqni tanish, `uz-UZ`). Har javobda «Eshitish» tugmasi; «Javoblarni ovozda o'qib berish» yoqilsa, avtomatik o'qiladi (o'zbek ovozi bo'lmasa — turkcha ovoz). |
+| **Rasmga olib so'rash** | Keksalar uchun sodda oyna: 3 qadam izoh → «Suratga olish» yoki «Galereyadan» → tayyor savollar (Bu nima? · Arabchani tarjima · Dori qutisi · Ovqat/menyu) yoki o'z savoli → Claude vision javob beradi. |
 | **GPS hisoblagich** | Tavof aylanalarini Ka'ba atrofidagi burchak harakati bo'yicha, sa'y qatnovlarini Safo–Marva o'qi bo'yicha avtomatik sanaydi. Demo simulyatsiya rejimi bor. |
 | **Guruhlarim** | Guruh a'zolarining joylashuvi xaritada (Leaflet + OpenStreetMap), masofa, oxirgi ko'rilgan vaqt, SOS. |
 | **QR orqali qo'shilish** | Turfirma QR kod ko'rsatadi → ziyoratchi skanerlaydi → ismini yozadi → guruhga qo'shiladi va xaritada paydo bo'ladi. |

@@ -54,7 +54,7 @@ const isRoot=TABS.some(t=>t[0]===h)||h==='hisob'||h==='duolar';$('#back').hidden
 window.scrollTo(0,0);if(hooks[h]&&hooks[h].enter)hooks[h].enter();if(cyrOn)applyCyr()}
 addEventListener('hashchange',route);
 $('#back').onclick=()=>{location.hash=prev&&prev!==cur?prev:PARENT[cur]};
-document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;return}const a=e.target.closest('[data-act=sos]');if(a)doSOS();const c=e.target.closest('[data-act=cam]');if(c){location.hash='ai';$('#camIn').click()}});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;return}const a=e.target.closest('[data-act=sos]');if(a)doSOS();const c=e.target.closest('[data-act=cam]');if(c)openCam()});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.tile,.fc')){e.preventDefault();e.target.click()}});
 const api=async(path,opt)=>{const h={'content-type':'application/json'},tk=window.ZA&&ZA.token();if(tk)h.authorization='Bearer '+tk;const r=await fetch(path,Object.assign({headers:h},opt||{}));if(!r.ok)throw new Error(r.status);return r.json()};
 
@@ -451,25 +451,82 @@ const ACT=[[/tavof|aylan/i,[['hisob','GPS hisoblagichni ochish']],["Sa'y qanday 
 function aiExtras(q){const m=ACT.find(([r])=>r.test(q));if(!m)return'';const [,acts,fu]=m;
  return (acts.length?`<div class="aact">${acts.map(([id,t])=>id[0]==='@'?`<a href="${id.slice(1)}" target="_blank" rel="noopener">${t} ↗</a>`:`<a href="#${id}">${t} →</a>`).join('')}</div>`:'')+(fu.length?`<div class="chips fu">${fu.map(f=>`<button type="button" data-q="${esc(f)}">${f}</button>`).join('')}</div>`:'')}
 function thinking(on){$('#orb').classList.toggle('think',on);$('#v-ai').classList.add('chatting')}
-async function say(q){thinking(true);const c=$('#chat');c.insertAdjacentHTML('beforeend',`<div class="bub me">${esc(q)}</div>`);
- c.insertAdjacentHTML('beforeend','<div class="bub ai" id="typing"><span class="mut">Ziyorat AI yozmoqda…</span></div>');$('#typing').scrollIntoView({block:'nearest',behavior:'smooth'});
- hist.push({role:'user',content:q});let html;
- try{const j=await api('/api/chat',{method:'POST',body:JSON.stringify({messages:hist.slice(-10)})});if(!j.reply)throw 0;hist.push({role:'assistant',content:j.reply});html=`${md(j.reply)}<small>Claude AI · tasdiqlangan baza asosida</small>`}
- catch(e){const a=localAnswer(q);hist.pop();html=a?`${md(a.reply)}<small>Oflayn baza · ${esc(a.src)}</small>`:'Bu savol bo\'yicha tasdiqlangan ma\'lumot oflayn bazada yo\'q. Internet ulanganda AI to\'liq javob beradi yoki guruh rahbaringizga murojaat qiling.<small>Oflayn rejim</small>'}
- const t=$('#typing');t.removeAttribute('id');t.innerHTML=html+aiExtras(q);thinking(false);if(cyrOn)applyCyr();t.scrollIntoView({block:'nearest',behavior:'smooth'})}
 $('#chat').innerHTML='';const _x='<div class="bub ai">Assalomu alaykum! Men Ziyorat AI — Haj va Umra bo\'yicha yordamchingizman. Amallar, duolar, safar va xavfsizlik haqida so\'rang.</div>';
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)say(b.dataset.q)});
 $('#chat').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)say(b.dataset.q)});
 document.addEventListener('click',e=>{if(e.target.closest('[data-ai=ask]')){$('#askQ').focus()}});
-$('#camBtn').onclick=()=>$('#camIn').click();
 function shrink(file){return new Promise((ok,fail)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const m=1280,k=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.82))};img.onerror=()=>{URL.revokeObjectURL(u);fail()};img.src=u})}
-$('#camIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;let data;try{data=await shrink(f)}catch(x){toast('Rasmni o\'qib bo\'lmadi');return}
-thinking(true);
- const c=$('#chat');c.insertAdjacentHTML('beforeend',`<div class="bub me"><img src="${data}" alt="Yuborilgan rasm" style="max-width:100%;border-radius:10px;display:block"><div style="margin-top:6px">Shu rasmni tarjima qiling</div></div>`);
- c.insertAdjacentHTML('beforeend','<div class="bub ai" id="typing"><span class="mut">Ziyorat AI rasmni o\'qimoqda…</span></div>');$('#typing').scrollIntoView({block:'nearest',behavior:'smooth'});
- let html;try{const j=await api('/api/vision',{method:'POST',body:JSON.stringify({image:data,mime:'image/jpeg',note:$('#askQ').value.trim()})});if(!j.reply)throw 0;html=`${md(j.reply)}<small>Claude AI · rasm tarjimasi</small>`}
- catch(x){html='Rasm tarjimasi uchun internet va AI server kerak. Server ulanganda Claude rasmdagi yozuvni o\'qib, o\'zbekchaga tarjima qiladi.<small>Oflayn rejim</small>'}
- const t=$('#typing');t.removeAttribute('id');t.innerHTML=html;thinking(false);if(cyrOn)applyCyr();t.scrollIntoView({block:'nearest',behavior:'smooth'})});
+Object.assign(I,{mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v4M8 22h8"/>',
+spk:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a3 3 0 010 6M18.5 6.5a7 7 0 010 11"/>',
+img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>'});
+
+/* Javobni ovozda o'qish: o'zbek ovozi bo'lsa — o'zbekcha, bo'lmasa turkcha ovoz (lotin yozuvini yaqin o'qiydi) */
+let uzVoice=null;const pickUz=()=>{try{const vs=speechSynthesis.getVoices();uzVoice=vs.find(v=>/^uz/i.test(v.lang))||vs.find(v=>/^tr/i.test(v.lang))||null}catch(e){}};
+try{pickUz();speechSynthesis.addEventListener('voiceschanged',pickUz)}catch(e){}
+const spkHtml=on=>`${ico('spk',18)} ${on?'To\'xtatish':'Eshitish'}`;
+function readUz(text,btn){if(!('speechSynthesis' in window)){toast('Bu telefonda ovozli o\'qish yo\'q');return}
+ const wasOn=btn&&btn.classList.contains('on');
+ try{speechSynthesis.cancel()}catch(e){}
+ $$('.spk.on').forEach(b=>{b.classList.remove('on');b.innerHTML=spkHtml(false)});
+ if(wasOn)return;
+ const u=new SpeechSynthesisUtterance(text.replace(/\((Manba|Источник)[^)]*\)/g,'').replace(/[*#_]/g,'').replace(/\n+/g,'. '));
+ u.lang=uzVoice?uzVoice.lang:'uz-UZ';if(uzVoice)u.voice=uzVoice;u.rate=0.9;
+ if(btn){btn.classList.add('on');btn.innerHTML=spkHtml(true)}
+ u.onend=u.onerror=()=>{if(btn){btn.classList.remove('on');btn.innerHTML=spkHtml(false)}};
+ try{speechSynthesis.speak(u)}catch(e){}}
+function finishBub(t,html,text){t.removeAttribute('id');t.innerHTML=html+(text?`<button type="button" class="spk" data-spk>${spkHtml(false)}</button>`:'');if(text)t.dataset.txt=text;
+ thinking(false);if(cyrOn)applyCyr();t.scrollIntoView({block:'nearest',behavior:'smooth'});if(text&&store.get('autoread',false))readUz(text,t.querySelector('[data-spk]'))}
+const typingHtml=t=>`<div class="bub ai" id="typing"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span> <span class="mut">${t}</span></div>`;
+
+async function say(q){thinking(true);const c=$('#chat');c.insertAdjacentHTML('beforeend',`<div class="bub me">${esc(q)}</div>`);
+ c.insertAdjacentHTML('beforeend',typingHtml('Ziyorat AI o\'ylamoqda…'));$('#typing').scrollIntoView({block:'nearest',behavior:'smooth'});
+ hist.push({role:'user',content:q});let html,text='';
+ try{const j=await api('/api/chat',{method:'POST',body:JSON.stringify({messages:hist.slice(-10)})});if(!j.reply)throw 0;hist.push({role:'assistant',content:j.reply});text=j.reply;html=`${md(j.reply)}<small>Claude AI · tasdiqlangan baza asosida</small>`}
+ catch(e){const a=localAnswer(q);hist.pop();if(a){text=a.reply;html=`${md(a.reply)}<small>Oflayn baza · ${esc(a.src)}</small>`}else html='Bu savol bo\'yicha tasdiqlangan ma\'lumot oflayn bazada yo\'q. Internet ulanganda AI to\'liq javob beradi yoki guruh rahbaringizga murojaat qiling.<small>Oflayn rejim</small>'}
+ finishBub($('#typing'),html+aiExtras(q),text)}
+async function askImage(data,q){if(location.hash!=='#ai')location.hash='ai';thinking(true);const c=$('#chat');
+ c.insertAdjacentHTML('beforeend',`<div class="bub me"><img src="${data}" alt="Yuborilgan rasm" style="max-width:100%;border-radius:10px;display:block"><div style="margin-top:6px">${esc(q)}</div></div>`);
+ c.insertAdjacentHTML('beforeend',typingHtml('Ziyorat AI rasmni ko\'rmoqda…'));$('#typing').scrollIntoView({block:'nearest',behavior:'smooth'});
+ let html,text='';
+ try{const j=await api('/api/vision',{method:'POST',body:JSON.stringify({image:data,mime:'image/jpeg',note:q})});if(!j.reply)throw 0;text=j.reply;hist.push({role:'user',content:'[Rasm yubordim] '+q},{role:'assistant',content:j.reply});html=`${md(j.reply)}<small>Claude AI · rasm tahlili</small>`}
+ catch(x){html=x&&x.message==='503'?'Rasm tahlili hozircha ulanmagan. Guruh rahbaringizga ayting yoki birozdan keyin qayta urinib ko\'ring.<small>AI xizmati sozlanmagan</small>':'Rasmni tahlil qilish uchun internet kerak. Internet ulanganda qayta yuboring — Ziyorat AI rasmga qarab tushuntirib beradi.<small>Oflayn rejim</small>'}
+ finishBub($('#typing'),html,text)}
+
+/* Ovozli savol: SpeechRecognition (o'zbek tili) */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+const micLbl=on=>`${ico('mic',24)} ${on?'Gapiring… (to\'xtatish)':'Bosing va gapiring'}`;
+function listen(){if(!SR){toast('Bu brauzerda ovozli yozish yo\'q. Savolni yozing.');$('#askQ').focus();return}
+ if(rec){try{rec.stop()}catch(e){}return}
+ if(location.hash!=='#ai')location.hash='ai';
+ rec=new SR();rec.lang='uz-UZ';rec.interimResults=true;rec.maxAlternatives=1;let fin='';
+ $$('#aiMic,#micBtn').forEach(b=>b.classList.add('on'));$('#aiMic').innerHTML=micLbl(true);$('#askQ').placeholder='Gapiring, eshityapman…';
+ try{speechSynthesis.cancel()}catch(e){}
+ rec.onresult=e=>{let s='';for(const r of e.results)s+=r[0].transcript;$('#askQ').value=s;fin=s};
+ rec.onerror=e=>{toast(e.error==='not-allowed'||e.error==='service-not-allowed'?'Mikrofonga ruxsat bering':e.error==='no-speech'?'Ovoz eshitilmadi, qayta bosing':'Ovozni tanib bo\'lmadi, qayta urinib ko\'ring')};
+ rec.onend=()=>{$$('#aiMic,#micBtn').forEach(b=>b.classList.remove('on'));$('#aiMic').innerHTML=micLbl(false);$('#askQ').placeholder='Savolingizni yozing…';rec=null;const q=fin.trim();if(q){$('#askQ').value='';say(q)}};
+ try{rec.start()}catch(e){rec=null;toast('Mikrofonni yoqib bo\'lmadi')}}
+$('#aiMic').innerHTML=micLbl(false);$('#micBtn').innerHTML=ico('mic',22);
+$('#aiMic').onclick=listen;$('#micBtn').onclick=listen;
+$('#autoRead').checked=!!store.get('autoread',false);$('#autoRead').onchange=e=>{store.set('autoread',e.target.checked);toast(e.target.checked?'Javoblar ovozda o\'qiladi':'Ovozda o\'qish o\'chirildi')};
+$('#chat').addEventListener('click',e=>{const b=e.target.closest('[data-spk]');if(b){const t=b.closest('.bub');readUz(t.dataset.txt||t.innerText,b)}});
+
+/* Sodda kamera oynasi: qadam-baqadam izoh, tayyor savollar */
+const CAMQ=[['Bu nima? Tushuntirib bering','Bu nima? Sodda qilib tushuntirib bering.'],['Arabcha yozuvni tarjima qiling','Rasmdagi yozuvni o\'qib, o\'zbekchaga tarjima qiling.'],['Dori qutisi: bu nima dori?','Bu dori qutisi. Nomi nima va qutida qanday ichish yozilgan?'],['Ovqat yoki menyu: nima ekan?','Bu ovqat yoki menyu. Nima ekanini va tarkibini tushuntiring.']];
+let camData=null,camQ=0;
+function openCam(){camData=null;camQ=0;drawCam();$('#camDlg').classList.add('on')}
+function drawCam(){$('#camBody').innerHTML=!camData?`<div class="orb sm" style="margin:0 auto 10px" aria-hidden="true"></div><h2 style="text-align:center">Rasmga olib so'rang</h2><p class="mut" style="text-align:center;margin:6px 0 0">Ziyorat AI rasmga qarab o'zbek tilida tushuntirib beradi.</p>
+<ol class="camsteps"><li><b class="n">1</b><span>Telefonni yozuvga, dori qutisiga yoki belgiga to'g'rilang</span></li><li><b class="n">2</b><span>Pastdagi sariq tugmani bosing va suratga oling</span></li><li><b class="n">3</b><span>Savolni tanlang — Ziyorat AI javob beradi</span></li></ol>
+<button type="button" class="btn au camBig" data-cam="shoot">${ico('cam',28)} Suratga olish</button><button type="button" class="btn gh camBig" data-cam="gal" style="margin-top:10px">${ico('img',26)} Galereyadan tanlash</button>`
+:`<h2 style="text-align:center;margin-bottom:10px">Nima so'raymiz?</h2><img class="camPrev" src="${camData}" alt="Olingan rasm"><div class="camQs" role="radiogroup">${CAMQ.map(([l],k)=>`<button type="button" role="radio" aria-checked="${k===camQ}" data-cq="${k}" class="${k===camQ?'on':''}">${k===camQ?'✓ ':''}${l}</button>`).join('')}</div>
+<label class="mut" style="display:block">Yoki o'z savolingizni yozing<input class="inp" id="camOwn" style="width:100%;margin-top:4px" placeholder="Masalan: bu qaysi darvoza?"></label>
+<button type="button" class="btn au camBig" data-cam="send" style="margin-top:12px">${ico('ai',26)} Ziyorat AI ga yuborish</button><button type="button" class="btn gh" data-cam="again" style="width:100%;margin-top:10px">Qayta suratga olish</button>`;if(cyrOn)applyCyr()}
+async function gotPhoto(e){const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{camData=await shrink(f);drawCam()}catch(x){toast('Rasmni o\'qib bo\'lmadi')}}
+$('#camIn').addEventListener('change',gotPhoto);$('#galIn').addEventListener('change',gotPhoto);
+$('#camDlg').addEventListener('click',e=>{const q=e.target.closest('[data-cq]');if(q){camQ=+q.dataset.cq;const own=$('#camOwn')?.value||'';drawCam();if(own)$('#camOwn').value=own;return}
+ const b=e.target.closest('[data-cam]');if(!b)return;const k=b.dataset.cam;
+ if(k==='shoot'||k==='again')$('#camIn').click();if(k==='gal')$('#galIn').click();if(k==='close')$('#camDlg').classList.remove('on');
+ if(k==='send'){const own=($('#camOwn')?.value||'').trim();$('#camDlg').classList.remove('on');askImage(camData,own||CAMQ[camQ][1])}});
+$('#camBtn').onclick=openCam;
 $('#askF').addEventListener('submit',e=>{e.preventDefault();const q=$('#askQ').value.trim();if(!q)return;$('#askQ').value='';say(q)});
 
 /* iboralar, valyuta, favqulodda */
