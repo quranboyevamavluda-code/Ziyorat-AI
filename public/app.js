@@ -389,9 +389,14 @@ function drawHotelMk(){if(!jmap)return;if(jHotelMk)jHotelMk.remove();jHotelMk=L.
 function setHotel(la,lo){const city=dist([la,lo],HARAM.Madina.p)<dist([la,lo],HARAM.Makka.p)?'Madina':'Makka';hotel=Object.assign({},hotel,{city,lat:la,lon:lo,mine:true});if(!hotel.name||/namuna/.test(hotel.name))hotel.name='Mehmonxonam';store.set('hotel',hotel);drawHotel();drawHotelMk();jmap&&jmap.setView([la,lo],16);loadCat();drawPT()}
 
 function muhim(){const h=HARAM[hotel.city],m=MEET[hotel.city];return[{n:h.n,sub:h.ar,la:h.p[0],lo:h.p[1],c:'#0B5D4B',i:h.i},{n:m[0],sub:m[1],la:m[2],lo:m[3],c:'#C9A227',i:'users'}].concat(ZJ[hotel.city].slice(1).map(([n,d,la,lo])=>({n,sub:d,la,lo,c:'#7D3C98',i:'star'})))}
+// Zaxira: server manbalari ishlamasa (ba'zi hostinglar IP si bloklangan), brauzer Photon'ga o'zi so'raydi
+const PHQ={masjid:['mosque',['amenity:place_of_worship']],bozor:['market',['amenity:marketplace','shop:mall']],dokon:['shop',['shop:supermarket','shop:convenience','shop:clothes','shop:gift','shop:department_store']],tarix:['museum',['tourism:museum','historic','tourism:attraction']],tilla:['jewelry',['shop:jewelry']],dori:['pharmacy',['amenity:pharmacy']],taom:['restaurant',['amenity:restaurant','amenity:fast_food']],valyuta:['exchange',['amenity:bureau_de_change','amenity:atm']],shifo:['hospital',['amenity:hospital','amenity:clinic']]};
+async function photonDirect(cat,radius){const [q,tags]=PHQ[cat],dLa=radius/110574,dLo=radius/(111320*Math.cos(hotel.lat*Math.PI/180));
+ const u=new URL('https://photon.komoot.io/api/');u.searchParams.set('q',q);u.searchParams.set('limit','50');u.searchParams.set('bbox',[hotel.lon-dLo,hotel.lat-dLa,hotel.lon+dLo,hotel.lat+dLa].map(v=>v.toFixed(5)).join(','));tags.forEach(t=>u.searchParams.append('osm_tag',t));
+ const r=await fetch(u);if(!r.ok)throw 0;const j=await r.json();return{rows:(j.features||[]).map(f=>({name:f.properties.name||'',en:'',uz:'',lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]})).filter(x=>x.name)}}
 async function fetchCat(c){const key='j_'+c[0]+hotel.lat.toFixed(3)+hotel.lon.toFixed(3);let rows=jCache[key]||store.get(key,null);if(rows)return rows;
  // Server orqali (kesh + bir nechta Overpass oynasi)
- const j=await api(`/api/near?cat=${c[0]}&lat=${hotel.lat.toFixed(5)}&lon=${hotel.lon.toFixed(5)}`);
+ let j;try{j=await api(`/api/near?cat=${c[0]}&lat=${hotel.lat.toFixed(5)}&lon=${hotel.lon.toFixed(5)}`)}catch(e){j=await photonDirect(c[0],c[5])}
  const seen=new Set();rows=(j.rows||[]).map(e=>({n:e.uz||e.en||e.name,ar:e.name&&(e.en||e.uz)&&e.name!==(e.en||e.uz)&&/[؀-ۿ]/.test(e.name)?e.name:'',la:e.lat,lo:e.lon})).filter(x=>x.n&&x.la&&!seen.has(x.n)&&seen.add(x.n))
   .map(x=>Object.assign(x,{d:dist([hotel.lat,hotel.lon],[x.la,x.lo])})).sort((a,b)=>a.d-b.d).slice(0,25);
  jCache[key]=rows;store.set(key,rows);return rows}
