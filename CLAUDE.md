@@ -33,6 +33,8 @@ Umra/Haj yo'riqnomasi · GPS tavof/sa'y hisoblagichi (burchak usuli, demo simuly
 - Diniy kontent namuna — fatvo bermaslik; yangi diniy matn qo'shilsa "tasdiqlanishi kerak" deb belgilash.
 - Har o'zgarishdan keyin Playwright bilan 390px va 1366px da tekshirish, konsol xatolari 0.
 - `sw.js` dagi `CACHE` versiyasini fayllar o'zgarganda oshirish.
+- **Har o'zgarishdan keyin: commit → GitHub'ga push → `main` ga fast-forward → push** (doimiy ruxsat bor). Render (https://ziyorat-ai.onrender.com) `main` dan avtomatik deploy qiladi — yangi kod saytda chiqqanini tekshirib, xabar berish. Force-push qilinmaydi; `main` ajralib ketgan bo'lsa — to'xtab so'rash. Kalitlar faqat Render Environment / server `.env` da (foydalanuvchi o'zi kiritadi).
+- Render bepul tarifida `data/` har deployda o'chadi; server IP sidan Overpass/Photon bloklangan — brauzerdagi `photonDirect` zaxirasi bor.
 
 ## Keyingi ishlar
 GitHub'ga push · HTTPS deploy (Proxmox/nginx) · qibla va namoz eslatmasi · turfirma panelida yon menyu · CP2 uchun "CP1→CP2 o'zgarishlar" slaydi.
