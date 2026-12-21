@@ -198,10 +198,18 @@ const server = http.createServer(async (req, res) => {
   if (p === '/turfirma' || p === '/oila') { res.writeHead(301, { location: p + '/' }); return res.end(); }
   const file = path.normalize(path.join(PUBLIC, p.endsWith('/') ? decodeURIComponent(p) + 'index.html' : decodeURIComponent(p)));
   if (!file.startsWith(PUBLIC)) { res.writeHead(403); return res.end(); }
-  fs.readFile(file, (err, buf) => {
-    if (err) { res.writeHead(404); return res.end('Topilmadi'); }
-    res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': p.endsWith('sw.js') ? 'no-cache' : 'public, max-age=300' });
-    res.end(buf);
+  fs.stat(file, (err, st) => {
+    if (err || !st.isFile()) { res.writeHead(404); return res.end('Topilmadi'); }
+    // Ilova fayllari (html/js/css/json) har safar tekshiriladi — yangilanish darhol ko'rinadi (ETag bilan 304).
+    // Kutubxona va rasmlar 1 kun keshlanadi.
+    const ext = path.extname(file), etag = `"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`;
+    const longCache = p.startsWith('/vendor/') || /\.(png|svg|jpg|webp|woff2?)$/.test(ext);
+    const headers = { 'content-type': TYPES[ext] || 'application/octet-stream', 'cache-control': longCache ? 'public, max-age=86400' : 'no-cache', etag };
+    if (req.headers['if-none-match'] === etag) { res.writeHead(304, headers); return res.end(); }
+    fs.readFile(file, (e2, buf) => {
+      if (e2) { res.writeHead(404); return res.end('Topilmadi'); }
+      res.writeHead(200, headers); res.end(buf);
+    });
   });
 });
 

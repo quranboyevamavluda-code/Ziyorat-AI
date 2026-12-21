@@ -619,7 +619,9 @@ $('#cyr').onclick=e=>{cyrOn=e.currentTarget.getAttribute('aria-checked')!=='true
 let deferred=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
 $('#btnInstall').onclick=async()=>{if(deferred){deferred.prompt();deferred=null}else{location.hash='sozlama';toast('Brauzer menyusidan «Bosh ekranga qo\'shish»ni tanlang')}};
-try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').catch(()=>{});
+ // yangi versiya o'rnatilganda sahifani bir marta yangilash (qo'ng'iroq paytida emas)
+ let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl&&!(window.ZACall&&ZACall.inCall)){rl=true;location.reload()}})}}catch(e){}
 
 /* profil: Telegram orqali kirish, oila a'zolari, safar bosqichlari */
 function syncGroup(){if(ZA.token())ZA.req('/api/me/group',{method:'POST',body:JSON.stringify({groupId:gid})}).catch(()=>{})}
